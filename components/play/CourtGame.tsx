@@ -1,8 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  BALL_R,
+  BOARD_HALF_W,
+  BOARD_Y0,
+  BOARD_Y1,
+  BOARD_Z,
+  CONTEST_IDS,
+  RELEASE_Y,
+  RIM_R,
+  RIM_Y,
+  RIM_Z,
+  SPOTS,
+  fly,
+  releaseFor,
+  spotById,
+  type Flight,
+  type Result,
+  type Spot,
+} from "./shotPhysics";
 
-type Mode = "freethrow" | "contest" | "pickup";
+type Mode = "court" | "contest" | "pickup";
 
 type Stats = {
   makes: number;
@@ -12,7 +31,36 @@ type Stats = {
   bestScore: number;
 };
 
-const STORAGE_KEY = "madina-play-stats-v1";
+type Play = {
+  samples: { x: number; y: number; z: number }[];
+  result: Result;
+  scored: boolean;
+  t0: number;
+  points: number;
+  done: boolean;
+};
+
+type Cam = {
+  fx: number; fy: number; fz: number;
+  rx: number; ry: number; rz: number;
+  ux: number; uy: number; uz: number;
+};
+
+type Proj = { x: number; y: number; s: number };
+
+const STORAGE_KEY = "madina-play-stats-v2";
+const DEG = Math.PI / 180;
+const CAM_POS = { x: 0, y: 5.35, z: 17.2 };
+const LOOK = { x: 0, y: 1.55, z: 2.4 };
+
+const RESULT_COPY: Record<Result, string> = {
+  swish: "Swish",
+  iron: "Off the iron",
+  rim: "Front rim",
+  brick: "Off the glass",
+  airball: "Airball",
+  short: "Short",
+};
 
 const emptyStats = (): Stats => ({
   makes: 0,
@@ -21,33 +69,6 @@ const emptyStats = (): Stats => ({
   bestStreak: 0,
   bestScore: 0,
 });
-
-type Ball = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  flying: boolean;
-  scored: boolean;
-};
-
-type Spot = { x: number; y: number; label: string; points: number };
-
-type TrailPoint = { x: number; y: number };
-
-const CONTEST_SPOTS: Spot[] = [
-  { x: 0.5, y: 0.78, label: "FT", points: 1 },
-  { x: 0.22, y: 0.62, label: "L wing", points: 2 },
-  { x: 0.78, y: 0.62, label: "R wing", points: 2 },
-  { x: 0.18, y: 0.48, label: "L corner", points: 3 },
-  { x: 0.82, y: 0.48, label: "R corner", points: 3 },
-];
-
-const MODES = [
-  ["freethrow", "Free throw"],
-  ["contest", "Contest"],
-  ["pickup", "Pickup"],
-] as const;
 
 function loadStats(): Stats {
   if (typeof window === "undefined") return emptyStats();
@@ -68,297 +89,534 @@ function saveStats(stats: Stats) {
   }
 }
 
-function drawCourt(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  const asphalt = ctx.createLinearGradient(0, 0, 0, h);
-  asphalt.addColorStop(0, "#2a241c");
-  asphalt.addColorStop(0.35, "#3a3228");
-  asphalt.addColorStop(1, "#1e1a14");
-  ctx.fillStyle = asphalt;
-  ctx.fillRect(0, 0, w, h);
-
-  // Subtle grit
-  ctx.fillStyle = "rgba(0,0,0,0.08)";
-  for (let i = 0; i < 40; i++) {
-    const gx = ((i * 97) % 100) / 100;
-    const gy = ((i * 53) % 100) / 100;
-    ctx.fillRect(gx * w, gy * h, 2, 2);
-  }
-
-  const padX = w * 0.06;
-  const padTop = h * 0.1;
-  const padBot = h * 0.08;
-  const courtW = w - padX * 2;
-  const courtH = h - padTop - padBot;
-
-  // Painted key / lane
-  const keyX = padX + courtW * 0.28;
-  const keyW = courtW * 0.44;
-  const keyTop = padTop;
-  const keyH = courtH * 0.48;
-  const keyGrad = ctx.createLinearGradient(keyX, keyTop, keyX + keyW, keyTop);
-  keyGrad.addColorStop(0, "#4a3a28");
-  keyGrad.addColorStop(0.5, "#5c4832");
-  keyGrad.addColorStop(1, "#4a3a28");
-  ctx.fillStyle = keyGrad;
-  ctx.fillRect(keyX, keyTop, keyW, keyH);
-
-  ctx.strokeStyle = "#ff6b35";
-  ctx.lineWidth = Math.max(2, w * 0.006);
-  ctx.lineJoin = "round";
-  ctx.strokeRect(keyX, keyTop, keyW, keyH);
-
-  // Baseline
-  ctx.beginPath();
-  ctx.moveTo(padX, padTop);
-  ctx.lineTo(padX + courtW, padTop);
-  ctx.stroke();
-
-  // Sidelines hint
-  ctx.globalAlpha = 0.55;
-  ctx.beginPath();
-  ctx.moveTo(padX, padTop);
-  ctx.lineTo(padX, padTop + courtH * 0.92);
-  ctx.moveTo(padX + courtW, padTop);
-  ctx.lineTo(padX + courtW, padTop + courtH * 0.92);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-
-  // Free-throw line + circle
-  const ftY = keyTop + keyH;
-  const ftCx = w * 0.5;
-  ctx.beginPath();
-  ctx.moveTo(keyX, ftY);
-  ctx.lineTo(keyX + keyW, ftY);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(ftCx, ftY, courtW * 0.14, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Short outdoor 3-point arc
-  ctx.beginPath();
-  ctx.arc(ftCx, padTop + h * 0.04, courtW * 0.48, 0.12 * Math.PI, 0.88 * Math.PI);
-  ctx.stroke();
-
-  // Backboard with depth
-  const boardY = padTop - h * 0.01;
-  const boardW = courtW * 0.2;
-  const boardH = h * 0.028;
-  ctx.fillStyle = "rgba(0,0,0,0.35)";
-  ctx.fillRect(ftCx - boardW / 2 + 3, boardY + 3, boardW, boardH);
-  const boardGrad = ctx.createLinearGradient(0, boardY, 0, boardY + boardH);
-  boardGrad.addColorStop(0, "#f8f6f2");
-  boardGrad.addColorStop(1, "#d8d4cc");
-  ctx.fillStyle = boardGrad;
-  ctx.fillRect(ftCx - boardW / 2, boardY, boardW, boardH);
-  ctx.strokeStyle = "rgba(255,107,53,0.7)";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(ftCx - boardW * 0.22, boardY + boardH * 0.25, boardW * 0.44, boardH * 0.5);
-
-  // Rim
-  const rimY = padTop + h * 0.055;
-  const rimRx = w * 0.048;
-  const rimRy = h * 0.014;
-  ctx.strokeStyle = "#ff6b35";
-  ctx.lineWidth = Math.max(3, w * 0.008);
-  ctx.beginPath();
-  ctx.ellipse(ftCx, rimY, rimRx, rimRy, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Net
-  ctx.strokeStyle = "rgba(255,255,255,0.4)";
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 7; i++) {
-    const t = i / 6;
-    const sx = ftCx - rimRx + t * rimRx * 2;
-    const ex = ftCx - rimRx * 0.55 + t * rimRx * 1.1;
-    ctx.beginPath();
-    ctx.moveTo(sx, rimY + rimRy * 0.3);
-    ctx.quadraticCurveTo(sx * 0.3 + ex * 0.7, rimY + h * 0.04, ex, rimY + h * 0.055);
-    ctx.stroke();
-  }
-  ctx.beginPath();
-  ctx.ellipse(ftCx, rimY + h * 0.055, rimRx * 0.55, rimRy * 0.7, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Soft vignette
-  const vig = ctx.createRadialGradient(w * 0.5, h * 0.4, h * 0.15, w * 0.5, h * 0.5, h * 0.75);
-  vig.addColorStop(0, "rgba(0,0,0,0)");
-  vig.addColorStop(1, "rgba(0,0,0,0.45)");
-  ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, w, h);
-
-  // Court mark
-  ctx.fillStyle = "rgba(255,107,53,0.55)";
-  ctx.font = `600 ${Math.max(10, Math.floor(w * 0.032))}px Poppins, system-ui, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.fillText("MADINA COURT", w * 0.5, h * 0.965);
+function camera(): Cam {
+  let fx = LOOK.x - CAM_POS.x;
+  let fy = LOOK.y - CAM_POS.y;
+  let fz = LOOK.z - CAM_POS.z;
+  const fl = Math.hypot(fx, fy, fz) || 1;
+  fx /= fl;
+  fy /= fl;
+  fz /= fl;
+  let rx = -fz;
+  let ry = 0;
+  let rz = fx;
+  const rl = Math.hypot(rx, ry, rz) || 1;
+  rx /= rl;
+  ry /= rl;
+  rz /= rl;
+  const ux = ry * fz - rz * fy;
+  const uy = rz * fx - rx * fz;
+  const uz = rx * fy - ry * fx;
+  return { fx, fy, fz, rx, ry, rz, ux, uy, uz };
 }
 
-function drawBall(
+function project(x: number, y: number, z: number, w: number, h: number, cam: Cam): Proj | null {
+  const dx = x - CAM_POS.x;
+  const dy = y - CAM_POS.y;
+  const dz = z - CAM_POS.z;
+  const cx = dx * cam.rx + dy * cam.ry + dz * cam.rz;
+  const cy = dx * cam.ux + dy * cam.uy + dz * cam.uz;
+  const cz = dx * cam.fx + dy * cam.fy + dz * cam.fz;
+  if (cz < 0.25) return null;
+  const focal = 1.28;
+  const sx = (cx / cz) * focal;
+  const sy = (cy / cz) * focal;
+  const unit = h * 0.78;
+  return { x: w * 0.5 + sx * unit, y: h * 0.62 - sy * unit, s: (unit * focal) / cz };
+}
+
+function fillPoly(
   ctx: CanvasRenderingContext2D,
-  bx: number,
-  by: number,
-  br: number,
-  flying: boolean
+  pts: { x: number; y: number; z: number }[],
+  w: number,
+  h: number,
+  cam: Cam,
+  color: string,
 ) {
-  // Shadow
-  const shadowY = by + br * (flying ? 2.2 : 1.4);
-  const shadowScale = flying ? 0.55 : 0.85;
-  ctx.fillStyle = "rgba(0,0,0,0.35)";
   ctx.beginPath();
-  ctx.ellipse(bx, shadowY, br * shadowScale, br * 0.28 * shadowScale, 0, 0, Math.PI * 2);
+  for (let i = 0; i < pts.length; i++) {
+    const q = project(pts[i].x, pts[i].y, pts[i].z, w, h, cam);
+    if (!q) return;
+    if (i === 0) ctx.moveTo(q.x, q.y);
+    else ctx.lineTo(q.x, q.y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
   ctx.fill();
+}
 
-  const grad = ctx.createRadialGradient(bx - br * 0.35, by - br * 0.4, br * 0.1, bx, by, br);
-  grad.addColorStop(0, "#ff9a5c");
-  grad.addColorStop(0.55, "#ff6b35");
-  grad.addColorStop(1, "#c44512");
+function strokeFloor(
+  ctx: CanvasRenderingContext2D,
+  pts: { x: number; z: number }[],
+  w: number,
+  h: number,
+  cam: Cam,
+  widthM: number,
+  color = "rgba(255,255,255,0.94)",
+) {
   ctx.beginPath();
-  ctx.arc(bx, by, br, 0, Math.PI * 2);
-  ctx.fillStyle = grad;
+  let mid: Proj | null = null;
+  let started = false;
+  for (const p of pts) {
+    const q = project(p.x, 0.025, p.z, w, h, cam);
+    if (!q) continue;
+    mid = q;
+    if (!started) {
+      ctx.moveTo(q.x, q.y);
+      started = true;
+    } else ctx.lineTo(q.x, q.y);
+  }
+  if (!mid) return;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(1.4, widthM * mid.s);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.stroke();
+}
+
+function arcPts(cx: number, cz: number, r: number, a0: number, a1: number, n: number) {
+  const pts: { x: number; z: number }[] = [];
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + ((a1 - a0) * i) / n;
+    pts.push({ x: cx + Math.sin(a) * r, z: cz + Math.cos(a) * r });
+  }
+  return pts;
+}
+
+function drawStatic(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const cam = camera();
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#7eafd0");
+  sky.addColorStop(0.42, "#d5e4ef");
+  sky.addColorStop(1, "#c9b89a");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  fillPoly(
+    ctx,
+    [
+      { x: -12, y: 0, z: -2.4 },
+      { x: 12, y: 0, z: -2.4 },
+      { x: 12, y: 2.5, z: -2.4 },
+      { x: -12, y: 2.5, z: -2.4 },
+    ],
+    w, h, cam, "#ddd6c8",
+  );
+
+  fillPoly(
+    ctx,
+    [
+      { x: -10.2, y: 0, z: -0.8 },
+      { x: 10.2, y: 0, z: -0.8 },
+      { x: 10.2, y: 0, z: 15.2 },
+      { x: -10.2, y: 0, z: 15.2 },
+    ],
+    w, h, cam, "#e6dece",
+  );
+  fillPoly(
+    ctx,
+    [
+      { x: -8.7, y: 0.01, z: -0.45 },
+      { x: 8.7, y: 0.01, z: -0.45 },
+      { x: 8.7, y: 0.01, z: 14.6 },
+      { x: -8.7, y: 0.01, z: 14.6 },
+    ],
+    w, h, cam, "#c4453c",
+  );
+  fillPoly(
+    ctx,
+    [
+      { x: -7.5, y: 0.02, z: 0 },
+      { x: 7.5, y: 0.02, z: 0 },
+      { x: 7.5, y: 0.02, z: 14 },
+      { x: -7.5, y: 0.02, z: 14 },
+    ],
+    w, h, cam, "#e4c85a",
+  );
+  fillPoly(
+    ctx,
+    [
+      { x: -2.45, y: 0.03, z: 0 },
+      { x: 2.45, y: 0.03, z: 0 },
+      { x: 2.45, y: 0.03, z: 5.8 },
+      { x: -2.45, y: 0.03, z: 5.8 },
+    ],
+    w, h, cam, "#2c5fbe",
+  );
+
+  const boundary = [
+    { x: -7.5, z: 0 },
+    { x: 7.5, z: 0 },
+    { x: 7.5, z: 14 },
+    { x: -7.5, z: 14 },
+    { x: -7.5, z: 0 },
+  ];
+  strokeFloor(ctx, boundary, w, h, cam, 0.05);
+  strokeFloor(
+    ctx,
+    [
+      { x: -2.45, z: 0 },
+      { x: -2.45, z: 5.8 },
+      { x: 2.45, z: 5.8 },
+      { x: 2.45, z: 0 },
+    ],
+    w, h, cam, 0.05,
+  );
+  strokeFloor(ctx, arcPts(0, 5.8, 1.8, -Math.PI * 0.5, Math.PI * 0.5, 28), w, h, cam, 0.05);
+  strokeFloor(ctx, arcPts(0, RIM_Z, 1.25, -1.15, 1.15, 18), w, h, cam, 0.045);
+  strokeFloor(ctx, arcPts(0, RIM_Z, 6.75, -1.05, 1.05, 36), w, h, cam, 0.05);
+
+  const pole = project(-3.15, 0, 0.2, w, h, cam);
+  const poleTop = project(-3.15, 3.35, 0.2, w, h, cam);
+  const arm = project(0, 3.45, BOARD_Z, w, h, cam);
+  if (pole && poleTop && arm) {
+    ctx.strokeStyle = "#1a2330";
+    ctx.lineWidth = Math.max(4, 0.12 * poleTop.s);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(pole.x, pole.y);
+    ctx.lineTo(poleTop.x, poleTop.y);
+    ctx.lineTo(arm.x, arm.y);
+    ctx.stroke();
+  }
+
+  const board = [
+    project(-BOARD_HALF_W, BOARD_Y0, BOARD_Z, w, h, cam),
+    project(BOARD_HALF_W, BOARD_Y0, BOARD_Z, w, h, cam),
+    project(BOARD_HALF_W, BOARD_Y1, BOARD_Z, w, h, cam),
+    project(-BOARD_HALF_W, BOARD_Y1, BOARD_Z, w, h, cam),
+  ];
+  if (board.every(Boolean)) {
+    ctx.beginPath();
+    board.forEach((q, i) => (i === 0 ? ctx.moveTo(q!.x, q!.y) : ctx.lineTo(q!.x, q!.y)));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(214, 232, 242, 0.38)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.lineWidth = Math.max(2, 0.035 * board[2]!.s);
+    ctx.stroke();
+    const sq = [
+      project(-0.3, 3.05, BOARD_Z + 0.01, w, h, cam),
+      project(0.3, 3.05, BOARD_Z + 0.01, w, h, cam),
+      project(0.3, 3.5, BOARD_Z + 0.01, w, h, cam),
+      project(-0.3, 3.5, BOARD_Z + 0.01, w, h, cam),
+    ];
+    if (sq.every(Boolean)) {
+      ctx.beginPath();
+      sq.forEach((q, i) => (i === 0 ? ctx.moveTo(q!.x, q!.y) : ctx.lineTo(q!.x, q!.y)));
+      ctx.closePath();
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.lineWidth = Math.max(1.2, 0.02 * sq[2]!.s);
+      ctx.stroke();
+    }
+  }
+
+  strokeRing(ctx, w, h, cam, RIM_Y, RIM_R, "#e85d04", 0.02);
+
+  for (const x of [-8.9, 8.9]) {
+    const a = project(x, 0, 5.5, w, h, cam);
+    const b = project(x, 7.2, 5.5, w, h, cam);
+    if (!a || !b) continue;
+    ctx.strokeStyle = "#2a2e33";
+    ctx.lineWidth = Math.max(2, 0.08 * b.s);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.fillStyle = "#f4f0e6";
+    ctx.fillRect(b.x - 7, b.y - 3, 14, 5);
+  }
+}
+
+function strokeRing(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  cam: Cam,
+  y: number,
+  radius: number,
+  color: string,
+  thick: number,
+) {
+  ctx.beginPath();
+  let width = 3;
+  for (let i = 0; i <= 40; i++) {
+    const a = (i / 40) * Math.PI * 2;
+    const q = project(Math.cos(a) * radius, y, RIM_Z + Math.sin(a) * radius, w, h, cam);
+    if (!q) continue;
+    width = Math.max(2.5, thick * q.s);
+    if (i === 0) ctx.moveTo(q.x, q.y);
+    else ctx.lineTo(q.x, q.y);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function drawNet(ctx: CanvasRenderingContext2D, w: number, h: number, cam: Cam, sway: number) {
+  const n = 12;
+  ctx.strokeStyle = "rgba(255,255,255,0.72)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const top = project(Math.cos(a) * RIM_R, RIM_Y, RIM_Z + Math.sin(a) * RIM_R, w, h, cam);
+    const bot = project(
+      Math.cos(a + sway) * 0.11,
+      RIM_Y - 0.42,
+      RIM_Z + Math.sin(a + sway) * 0.11,
+      w, h, cam,
+    );
+    if (!top || !bot) continue;
+    ctx.beginPath();
+    ctx.moveTo(top.x, top.y);
+    ctx.lineTo(bot.x, bot.y);
+    ctx.stroke();
+  }
+}
+
+function drawFigure(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  cam: Cam,
+  x: number,
+  z: number,
+  shirt: string,
+  shorts: string,
+) {
+  const head = project(x, 1.68, z, w, h, cam);
+  const neck = project(x, 1.48, z, w, h, cam);
+  const hip = project(x, 0.92, z, w, h, cam);
+  const footL = project(x - 0.14, 0, z, w, h, cam);
+  const footR = project(x + 0.14, 0, z + 0.06, w, h, cam);
+  if (!head || !neck || !hip || !footL || !footR) return;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = shorts;
+  ctx.lineWidth = Math.max(3, 0.09 * hip.s);
+  ctx.beginPath();
+  ctx.moveTo(hip.x, hip.y);
+  ctx.lineTo(footL.x, footL.y);
+  ctx.moveTo(hip.x, hip.y);
+  ctx.lineTo(footR.x, footR.y);
+  ctx.stroke();
+  ctx.strokeStyle = shirt;
+  ctx.lineWidth = Math.max(4, 0.16 * neck.s);
+  ctx.beginPath();
+  ctx.moveTo(neck.x, neck.y);
+  ctx.lineTo(hip.x, hip.y);
+  ctx.stroke();
+  ctx.fillStyle = "#e6c2a2";
+  ctx.beginPath();
+  ctx.arc(head.x, head.y, Math.max(4, 0.12 * head.s), 0, Math.PI * 2);
   ctx.fill();
+}
 
-  ctx.strokeStyle = "rgba(30,20,12,0.75)";
-  ctx.lineWidth = Math.max(1.5, br * 0.12);
+function drawBall(ctx: CanvasRenderingContext2D, q: Proj, spin: number) {
+  const r = Math.max(5, BALL_R * q.s);
+  const g = ctx.createRadialGradient(q.x - r * 0.35, q.y - r * 0.4, r * 0.1, q.x, q.y, r);
+  g.addColorStop(0, "#f4a26a");
+  g.addColorStop(0.55, "#e26a2c");
+  g.addColorStop(1, "#a84316");
+  ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.arc(bx, by, br, 0, Math.PI * 2);
+  ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#2a140c";
+  ctx.lineWidth = Math.max(1, r * 0.08);
+  ctx.beginPath();
+  ctx.arc(q.x, q.y, r * 0.92, spin, spin + Math.PI * 1.15);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(bx - br * 0.92, by);
-  ctx.quadraticCurveTo(bx, by - br * 0.35, bx + br * 0.92, by);
-  ctx.moveTo(bx, by - br * 0.92);
-  ctx.quadraticCurveTo(bx + br * 0.25, by, bx, by + br * 0.92);
+  ctx.arc(q.x, q.y, r * 0.92, spin + 2.2, spin + 2.2 + Math.PI);
   ctx.stroke();
+}
+
+function sampleAt(samples: { x: number; y: number; z: number }[], t: number) {
+  const step = 0.028;
+  const u = t / step;
+  if (u <= 0) return { p: samples[0], ended: false };
+  if (u >= samples.length - 1) return { p: samples[samples.length - 1], ended: true };
+  const i = Math.floor(u);
+  const f = u - i;
+  const a = samples[i];
+  const b = samples[i + 1];
+  return {
+    p: { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f },
+    ended: false,
+  };
+}
+
+function arcSamples(samples: { x: number; y: number; z: number }[]) {
+  const out: typeof samples = [];
+  let armed = false;
+  for (const p of samples) {
+    out.push(p);
+    if (p.y > RIM_Y + 0.25) armed = true;
+    if (armed && p.y < RIM_Y - 0.05) break;
+    if (out.length > 70) break;
+  }
+  return out;
+}
+
+function defenderAt(spot: Spot, time: number, reduce: boolean) {
+  const dx = -spot.x;
+  const dz = RIM_Z - spot.z;
+  const len = Math.hypot(dx, dz) || 1;
+  const wave = reduce ? 0 : Math.sin(time * 0.85);
+  const dist = 1.2 + 0.65 * (0.5 + 0.5 * wave);
+  const side = reduce ? 0.2 : Math.sin(time * 1.3) * 0.32;
+  return {
+    x: spot.x + (dx / len) * dist + side * (dz / len),
+    z: spot.z + (dz / len) * dist - side * (dx / len),
+    tight: dist < 1.45,
+  };
 }
 
 export default function CourtGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<Mode>("freethrow");
+  const staticRef = useRef<HTMLCanvasElement | null>(null);
+  const playRef = useRef<Play | null>(null);
+  const previewRef = useRef<Flight | null>(null);
+  const sizeRef = useRef({ w: 360, h: 480, dpr: 1 });
+  const modeRef = useRef<Mode>("court");
+  const spotRef = useRef(SPOTS[0]);
+  const aimRef = useRef(0);
+  const paceRef = useRef(1);
+  const thetaRef = useRef(52 * DEG);
+  const reduceRef = useRef(false);
+  const dragRef = useRef<{
+    x: number;
+    y: number;
+    aim: number;
+    pace: number;
+    theta: number;
+    moved: boolean;
+  } | null>(null);
+
+  const [mode, setMode] = useState<Mode>("court");
+  const [spotId, setSpotId] = useState(SPOTS[0].id);
+  const [aimX, setAimX] = useState(0);
+  const [pace, setPace] = useState(1);
+  const [theta, setTheta] = useState(52 * DEG);
+  const [message, setMessage] = useState("Drag toward the rim. The arc is the shot.");
+  const [pocketIn, setPocketIn] = useState(true);
   const [stats, setStats] = useState<Stats>(emptyStats);
-  const [power, setPower] = useState(0.55);
-  const [aim, setAim] = useState(0);
-  const [message, setMessage] = useState("Dial power & aim, then shoot.");
-  const [feedbackFlash, setFeedbackFlash] = useState(false);
-  const [shootPressed, setShootPressed] = useState(false);
-  const [contestIndex, setContestIndex] = useState(0);
   const [contestScore, setContestScore] = useState(0);
   const [contestLeft, setContestLeft] = useState(45);
   const [contestActive, setContestActive] = useState(false);
+  const [contestSpot, setContestSpot] = useState(0);
   const [pickupScore, setPickupScore] = useState({ you: 0, them: 0 });
-  const [defenderX, setDefenderX] = useState(0.5);
-
-  const ballRef = useRef<Ball>({ x: 0.5, y: 0.82, vx: 0, vy: 0, flying: false, scored: false });
-  const trailRef = useRef<TrailPoint[]>([]);
-  const animRef = useRef<number>(0);
-  const modeRef = useRef(mode);
-  const contestSpotRef = useRef(0);
   const contestActiveRef = useRef(false);
-  const powerRef = useRef(power);
-  const aimRef = useRef(aim);
-  const defenderRef = useRef(0.5);
-  const dragRef = useRef<{ active: boolean; startX: number; startY: number } | null>(null);
+  const contestScoreRef = useRef(0);
+  const pickupRef = useRef(pickupScore);
 
   useEffect(() => {
     setStats(loadStats());
+    reduceRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, []);
 
   useEffect(() => {
     modeRef.current = mode;
-  }, [mode]);
-  useEffect(() => {
-    powerRef.current = power;
-  }, [power]);
-  useEffect(() => {
-    aimRef.current = aim;
-  }, [aim]);
-  useEffect(() => {
-    contestSpotRef.current = contestIndex;
-  }, [contestIndex]);
-  useEffect(() => {
+    spotRef.current = spotById(mode === "contest" ? CONTEST_IDS[contestSpot] : spotId);
+    aimRef.current = aimX;
+    paceRef.current = pace;
+    thetaRef.current = theta;
     contestActiveRef.current = contestActive;
-  }, [contestActive]);
-  useEffect(() => {
-    defenderRef.current = defenderX;
-  }, [defenderX]);
+    contestScoreRef.current = contestScore;
+    pickupRef.current = pickupScore;
+  }, [mode, spotId, contestSpot, aimX, pace, theta, contestActive, contestScore, pickupScore]);
+
+  const activeSpot = mode === "contest" ? spotById(CONTEST_IDS[contestSpot]) : spotById(spotId);
+
+  const recompute = useCallback((spot: Spot, aim: number, th: number, pc: number) => {
+    const flight = fly(releaseFor(spot, aim, th, pc));
+    previewRef.current = flight;
+    setPocketIn(Boolean(flight?.scored));
+  }, []);
 
   useEffect(() => {
-    if (!message) return;
-    setFeedbackFlash(true);
-    const t = window.setTimeout(() => setFeedbackFlash(false), 420);
-    return () => window.clearTimeout(t);
-  }, [message]);
+    recompute(activeSpot, aimX, theta, pace);
+  }, [activeSpot, aimX, theta, pace, recompute]);
 
-  const recordShot = useCallback(
-    (made: boolean, points = 1) => {
-      setStats((prev) => {
-        const next = { ...prev };
-        if (made) {
-          next.makes += 1;
-          next.streak += 1;
-          next.bestStreak = Math.max(next.bestStreak, next.streak);
-          if (modeRef.current === "contest") {
-            next.bestScore = Math.max(next.bestScore, contestScore + points);
-          }
-        } else {
-          next.misses += 1;
-          next.streak = 0;
+  const finish = useCallback((play: Play) => {
+    const made = play.scored;
+    setStats((prev) => {
+      const next = { ...prev };
+      if (made) {
+        next.makes += 1;
+        next.streak += 1;
+        next.bestStreak = Math.max(next.bestStreak, next.streak);
+        if (modeRef.current === "contest") {
+          next.bestScore = Math.max(next.bestScore, contestScoreRef.current + play.points);
         }
-        saveStats(next);
-        return next;
-      });
-    },
-    [contestScore]
-  );
-
-  const resetBall = useCallback((spot?: Spot) => {
-    const s =
-      spot ||
-      (modeRef.current === "contest" ? CONTEST_SPOTS[contestSpotRef.current] : { x: 0.5, y: 0.82 });
-    ballRef.current = { x: s.x, y: s.y, vx: 0, vy: 0, flying: false, scored: false };
-    trailRef.current = [];
+      } else {
+        next.misses += 1;
+        next.streak = 0;
+      }
+      saveStats(next);
+      return next;
+    });
+    if (modeRef.current === "contest") {
+      if (made) setContestScore((s) => s + play.points);
+      setContestSpot((i) => (i + 1) % CONTEST_IDS.length);
+      setMessage(`${RESULT_COPY[play.result]} · +${made ? play.points : 0}`);
+    } else if (modeRef.current === "pickup") {
+      if (made) {
+        setPickupScore((s) => {
+          const you = s.you + 1;
+          setMessage(you >= 5 ? "You win · first to 5" : `${RESULT_COPY[play.result]} · ${you}–${s.them}`);
+          return { ...s, you };
+        });
+      } else {
+        setMessage(RESULT_COPY[play.result]);
+      }
+    } else {
+      setMessage(RESULT_COPY[play.result]);
+    }
+    window.setTimeout(() => {
+      playRef.current = null;
+    }, 650);
   }, []);
 
   const shoot = useCallback(() => {
-    const ball = ballRef.current;
-    if (ball.flying) return;
-
+    if (playRef.current && !playRef.current.done) return;
     if (modeRef.current === "contest" && !contestActiveRef.current) {
-      setMessage("Start the contest first.");
+      setMessage("Start the 45 seconds first.");
       return;
     }
-
-    const rimX = 0.5;
-    const rimY = 0.16;
-    let powerVal = powerRef.current;
-    let aimVal = aimRef.current;
-
+    const spot = spotRef.current;
+    let aim = aimRef.current;
+    let pc = paceRef.current;
     if (modeRef.current === "pickup") {
-      const pressure = Math.abs(ball.x - defenderRef.current);
-      if (pressure < 0.08) {
-        powerVal *= 0.82;
-        aimVal += (Math.random() - 0.5) * 0.12;
-        setMessage("Contested!");
+      const d = defenderAt(spot, performance.now() / 1000, reduceRef.current);
+      const gap = Math.hypot(d.x - spot.x, d.z - spot.z);
+      if (gap < 1.45) {
+        aim += (Math.random() - 0.5) * 0.2;
+        pc *= 0.97;
+        setMessage("Contested");
       }
     }
-
-    const dx = rimX - ball.x + aimVal * 0.12;
-    const dy = rimY - ball.y;
-    const speed = 0.012 + powerVal * 0.028;
-    const dist = Math.hypot(dx, dy) || 1;
-    ball.vx = (dx / dist) * speed;
-    ball.vy = (dy / dist) * speed * 1.15 - 0.004;
-    ball.flying = true;
-    ball.scored = false;
-    trailRef.current = [{ x: ball.x, y: ball.y }];
+    const flight = fly(releaseFor(spot, aim, thetaRef.current, pc));
+    if (!flight) {
+      setMessage("That release never reaches the rim.");
+      return;
+    }
+    playRef.current = {
+      samples: flight.samples,
+      result: flight.result,
+      scored: flight.scored,
+      t0: performance.now(),
+      points: spot.points,
+      done: false,
+    };
   }, []);
 
   useEffect(() => {
     if (mode !== "contest" || !contestActive) return;
     if (contestLeft <= 0) {
       setContestActive(false);
-      setMessage(`Contest over · ${contestScore} pts`);
+      setMessage(`Time · ${contestScore} pts`);
       setStats((prev) => {
         const next = { ...prev, bestScore: Math.max(prev.bestScore, contestScore) };
         saveStats(next);
@@ -370,233 +628,196 @@ export default function CourtGame() {
     return () => window.clearTimeout(timer);
   }, [mode, contestActive, contestLeft, contestScore]);
 
-  useEffect(() => {
-    if (mode !== "pickup") return;
-    const timer = window.setInterval(() => {
-      setDefenderX((x) => {
-        const ball = ballRef.current;
-        const target = ball.flying ? 0.5 : ball.x;
-        const next = x + (target - x) * 0.08;
-        return Math.max(0.28, Math.min(0.72, next));
-      });
-    }, 40);
-    return () => window.clearInterval(timer);
-  }, [mode]);
+  const applySize = useCallback(() => {
+    const canvas = canvasRef.current;
+    const wrap = wrapRef.current;
+    if (!canvas || !wrap) return;
+    const width = Math.max(280, wrap.clientWidth || 360);
+    const height = Math.max(360, wrap.clientHeight || Math.round(width * 0.8));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    sizeRef.current = { w: width, h: height, dpr };
+    const off = document.createElement("canvas");
+    off.width = canvas.width;
+    off.height = canvas.height;
+    const octx = off.getContext("2d");
+    if (!octx) return;
+    octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawStatic(octx, width, height);
+    staticRef.current = off;
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
-    const draw = () => {
-      const dpr = window.devicePixelRatio || 1;
-      const w = canvas.width / dpr;
-      const h = canvas.height / dpr;
-      const ball = ballRef.current;
-
+    applySize();
+    let frame = 0;
+    const draw = (now: number) => {
+      const { w, h, dpr } = sizeRef.current;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawCourt(ctx, w, h);
+      ctx.clearRect(0, 0, w, h);
+      if (staticRef.current) ctx.drawImage(staticRef.current, 0, 0, w, h);
+      const cam = camera();
+      const spot = spotRef.current;
+      const reduce = reduceRef.current;
+      const time = now / 1000;
 
-      if (modeRef.current === "contest") {
-        CONTEST_SPOTS.forEach((spot, i) => {
-          const active = i === contestSpotRef.current;
+      if (modeRef.current === "court" || modeRef.current === "contest") {
+        const list = modeRef.current === "contest" ? CONTEST_IDS.map((id) => spotById(id)) : SPOTS;
+        for (const s of list) {
+          const q = project(s.x, 0.04, s.z, w, h, cam);
+          if (!q) continue;
+          const on = s.id === spot.id;
           ctx.beginPath();
-          ctx.arc(spot.x * w, spot.y * h, active ? 9 : 6, 0, Math.PI * 2);
-          ctx.fillStyle = active ? "#ffd23f" : "rgba(255,255,255,0.28)";
+          ctx.arc(q.x, q.y, on ? 7 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = on ? "#ff6b35" : "rgba(255,255,255,0.75)";
           ctx.fill();
-          if (active) {
-            ctx.strokeStyle = "rgba(255,210,63,0.5)";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(spot.x * w, spot.y * h, 14, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-        });
+        }
       }
 
       if (modeRef.current === "pickup") {
-        const dx = defenderRef.current * w;
-        const dy = h * 0.42;
-        ctx.fillStyle = "rgba(0,0,0,0.3)";
-        ctx.beginPath();
-        ctx.ellipse(dx, dy + 14, 14, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#1a4a6e";
-        ctx.beginPath();
-        ctx.arc(dx, dy - 16, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#2563a8";
-        ctx.fillRect(dx - 11, dy - 5, 22, 26);
+        const d = defenderAt(spot, time, reduce);
+        drawFigure(ctx, w, h, cam, d.x, d.z, "#1d4e89", "#0e1c2e");
       }
+      drawFigure(ctx, w, h, cam, spot.x, spot.z + 0.35, "#f2f2f2", "#1a1a1a");
+      drawNet(ctx, w, h, cam, reduce ? 0 : Math.sin(time * 1.6) * 0.15);
 
-      if (ball.flying) {
-        ball.vy += 0.00055;
-        ball.x += ball.vx;
-        ball.y += ball.vy;
-        trailRef.current.push({ x: ball.x, y: ball.y });
-        if (trailRef.current.length > 14) trailRef.current.shift();
-
-        const rimX = 0.5;
-        const rimY = 0.16;
-        const dist = Math.hypot(ball.x - rimX, ball.y - rimY);
-        if (!ball.scored && dist < 0.04 && ball.vy > 0) {
-          ball.scored = true;
-          ball.flying = false;
-          ball.x = rimX;
-          ball.y = rimY + 0.02;
-          trailRef.current = [];
-          const points =
-            modeRef.current === "contest" ? CONTEST_SPOTS[contestSpotRef.current].points : 1;
-          recordShot(true, points);
-          if (modeRef.current === "contest") {
-            const nextIndex = (contestSpotRef.current + 1) % CONTEST_SPOTS.length;
-            setContestScore((s) => s + points);
-            setContestIndex(nextIndex);
-            setMessage(`Bucket · +${points}`);
-            window.setTimeout(() => resetBall(CONTEST_SPOTS[nextIndex]), 400);
-          } else if (modeRef.current === "pickup") {
-            setPickupScore((s) => {
-              const you = s.you + 1;
-              if (you >= 5) setMessage("You win · first to 5");
-              else setMessage(`Make · ${you}–${s.them}`);
-              return { ...s, you };
-            });
-            window.setTimeout(() => resetBall(), 500);
-          } else {
-            setMessage("Swish");
-            window.setTimeout(() => resetBall(), 500);
-          }
-        } else if (ball.y > 1.05 || ball.x < -0.1 || ball.x > 1.1) {
-          ball.flying = false;
-          trailRef.current = [];
-          recordShot(false);
-          if (modeRef.current === "pickup") {
-            setPickupScore((s) => {
-              const them = s.them + 1;
-              if (them >= 5) setMessage("Defender wins · try again");
-              else setMessage(`Miss · ${s.you}–${them}`);
-              return { ...s, them };
-            });
-          } else if (modeRef.current === "contest") {
-            setContestIndex((i) => (i + 1) % CONTEST_SPOTS.length);
-            setMessage("Miss · next spot");
-          } else {
-            setMessage("Off the mark");
-          }
-          window.setTimeout(() => resetBall(), 350);
+      const play = playRef.current;
+      let ball = { x: spot.x, y: RELEASE_Y, z: spot.z - 0.2 };
+      let spinning = 0;
+      if (play) {
+        const { p, ended } = sampleAt(play.samples, (now - play.t0) / 1000);
+        ball = p;
+        spinning = (now - play.t0) / 180;
+        if (ended && !play.done) {
+          play.done = true;
+          finish(play);
         }
-      }
-
-      // Arc trail
-      const trail = trailRef.current;
-      if (trail.length > 1) {
-        for (let i = 1; i < trail.length; i++) {
-          const a = i / trail.length;
-          ctx.strokeStyle = `rgba(255,107,53,${a * 0.55})`;
-          ctx.lineWidth = 2 + a * 3;
+      } else if (previewRef.current) {
+        const pts = arcSamples(previewRef.current.samples);
+        const ink = previewRef.current.scored ? "rgba(120, 220, 140, 0.9)" : "rgba(255,255,255,0.75)";
+        for (let i = 0; i < pts.length; i++) {
+          const q = project(pts[i].x, pts[i].y, pts[i].z, w, h, cam);
+          if (!q) continue;
+          ctx.fillStyle = ink;
+          ctx.globalAlpha = 0.35 + (i / pts.length) * 0.65;
           ctx.beginPath();
-          ctx.moveTo(trail[i - 1].x * w, trail[i - 1].y * h);
-          ctx.lineTo(trail[i].x * w, trail[i].y * h);
-          ctx.stroke();
+          ctx.arc(q.x, q.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
         }
+        ctx.globalAlpha = 1;
       }
 
-      const bx = ball.x * w;
-      const by = ball.y * h;
-      const br = Math.max(11, w * 0.03);
-      drawBall(ctx, bx, by, br, ball.flying);
-
-      if (!ball.flying) {
-        const guideX = (ball.x + aimRef.current * 0.08) * w;
-        const guideY = (ball.y - 0.12 - powerRef.current * 0.2) * h;
-        ctx.strokeStyle = "rgba(255,210,63,0.65)";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 7]);
+      const shadow = project(ball.x, 0.03, ball.z, w, h, cam);
+      if (shadow) {
+        const lift = Math.max(0, ball.y - BALL_R);
+        ctx.fillStyle = `rgba(0,0,0,${Math.max(0.12, 0.38 - lift * 0.08)})`;
         ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.lineTo(guideX, guideY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = "rgba(255,210,63,0.9)";
-        ctx.beginPath();
-        ctx.arc(guideX, guideY, 4, 0, Math.PI * 2);
+        ctx.ellipse(shadow.x, shadow.y, Math.max(4, BALL_R * shadow.s * (1 + lift * 0.15)), Math.max(2, BALL_R * shadow.s * 0.35), 0, 0, Math.PI * 2);
         ctx.fill();
       }
+      const bq = project(ball.x, ball.y, ball.z, w, h, cam);
+      if (bq) drawBall(ctx, bq, spinning);
 
-      animRef.current = requestAnimationFrame(draw);
+      frame = requestAnimationFrame(draw);
     };
-
-    animRef.current = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(animRef.current);
-  }, [recordShot, resetBall]);
-
-  useEffect(() => {
-    resetBall(mode === "contest" ? CONTEST_SPOTS[0] : undefined);
-    setMessage(
-      mode === "freethrow"
-        ? "Free throws · dial in, then shoot"
-        : mode === "contest"
-          ? "Five spots · beat the clock"
-          : "Pickup to 5 · shake the defender"
-    );
-    setContestIndex(0);
-    setContestScore(0);
-    setContestLeft(45);
-    setContestActive(false);
-    setPickupScore({ you: 0, them: 0 });
-    setDefenderX(0.5);
-  }, [mode, resetBall]);
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [applySize, finish]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
     const wrap = wrapRef.current;
-    if (!canvas || !wrap) return;
-    const resize = () => {
-      const width = Math.min(560, wrap.clientWidth || 360);
-      const height = Math.round(width * 1.18);
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
+    if (!wrap) return;
+    applySize();
+    const ro = new ResizeObserver(() => applySize());
+    ro.observe(wrap);
+    window.addEventListener("resize", applySize);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", applySize);
     };
-    resize();
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, []);
+  }, [applySize]);
 
-  // Drag-to-aim on freethrow canvas
+  useEffect(() => {
+    playRef.current = null;
+    setContestActive(false);
+    setContestLeft(45);
+    setContestScore(0);
+    setContestSpot(0);
+    setPickupScore({ you: 0, them: 0 });
+    setAimX(0);
+    setPace(1);
+    setTheta(52 * DEG);
+    setMessage(
+      mode === "court"
+        ? "Pick a spot. Drag to change the release."
+        : mode === "contest"
+          ? "Five spots. The pocket moves. 45 seconds."
+          : "First to 5. A close defender knocks the release.",
+    );
+  }, [mode]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
-    const pointerPos = (e: PointerEvent) => {
+    const pos = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
-      return {
-        x: (e.clientX - rect.left) / rect.width,
-        y: (e.clientY - rect.top) / rect.height,
-      };
+      return { x: (e.clientX - rect.left) / rect.width, y: (e.clientY - rect.top) / rect.height };
     };
-
     const onDown = (e: PointerEvent) => {
-      if (modeRef.current !== "freethrow" || ballRef.current.flying) return;
-      const p = pointerPos(e);
-      dragRef.current = { active: true, startX: p.x, startY: p.y };
+      if (playRef.current && !playRef.current.done) return;
+      const p = pos(e);
+      dragRef.current = {
+        x: p.x,
+        y: p.y,
+        aim: aimRef.current,
+        pace: paceRef.current,
+        theta: thetaRef.current,
+        moved: false,
+      };
       canvas.setPointerCapture(e.pointerId);
     };
     const onMove = (e: PointerEvent) => {
-      if (!dragRef.current?.active) return;
-      const p = pointerPos(e);
-      const dx = p.x - dragRef.current.startX;
-      const dy = dragRef.current.startY - p.y;
-      setAim(Math.max(-1, Math.min(1, dx * 3)));
-      setPower(Math.max(0.25, Math.min(1, 0.35 + dy * 1.8)));
+      const drag = dragRef.current;
+      if (!drag) return;
+      const p = pos(e);
+      const dx = p.x - drag.x;
+      const dy = drag.y - p.y;
+      if (Math.hypot(dx, dy) > 0.02) drag.moved = true;
+      setAimX(Math.max(-0.55, Math.min(0.55, drag.aim + dx * 1.15)));
+      setPace(Math.max(0.9, Math.min(1.1, drag.pace + dy * 0.42)));
+      setTheta(Math.max(42 * DEG, Math.min(58 * DEG, drag.theta + dy * 0.22)));
     };
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
+      const drag = dragRef.current;
       dragRef.current = null;
+      if (!drag) return;
+      const p = pos(e);
+      if (!drag.moved && modeRef.current === "court") {
+        const { w, h } = sizeRef.current;
+        const cam = camera();
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        let best: Spot | null = null;
+        let bestD = 28;
+        for (const s of SPOTS) {
+          const q = project(s.x, 0.04, s.z, w, h, cam);
+          if (!q) continue;
+          const d = Math.hypot(q.x - px, q.y - py);
+          if (d < bestD) {
+            best = s;
+            bestD = d;
+          }
+        }
+        if (best) setSpotId(best.id);
+        return;
+      }
+      if (drag.moved && Math.hypot(p.x - drag.x, p.y - drag.y) > 0.03) shoot();
     };
-
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
@@ -607,131 +828,139 @@ export default function CourtGame() {
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
     };
-  }, []);
+  }, [shoot]);
 
   const accuracy =
-    stats.makes + stats.misses === 0
-      ? 0
-      : Math.round((stats.makes / (stats.makes + stats.misses)) * 100);
+    stats.makes + stats.misses === 0 ? 0 : Math.round((stats.makes / (stats.makes + stats.misses)) * 100);
 
   const startContest = () => {
     setContestActive(true);
     setContestLeft(45);
     setContestScore(0);
-    setContestIndex(0);
-    resetBall(CONTEST_SPOTS[0]);
-    setMessage("Go");
+    setContestSpot(0);
+    setAimX((Math.random() - 0.5) * 0.1);
+    setPace(1 + (Math.random() - 0.5) * 0.02);
+    setMessage("Find the pocket.");
   };
 
+  useEffect(() => {
+    if (mode !== "contest" || !contestActive) return;
+    setAimX((Math.random() - 0.5) * 0.1);
+    setPace(1 + (Math.random() - 0.5) * 0.02);
+  }, [contestSpot, mode, contestActive]);
+
   return (
-    <div className="mx-auto w-full max-w-[560px]">
-      <div
-        ref={wrapRef}
-        className="relative overflow-hidden rounded-2xl ring-1 ring-white/10"
-        style={{
-          boxShadow: "0 24px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06)",
-        }}
-      >
-        {/* HUD overlay */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-3 p-3 sm:p-4">
-          <div className="pointer-events-auto flex justify-center gap-1.5">
-            {MODES.map(([id, label]) => (
+    <div className="mx-auto w-full max-w-[720px]">
+      <div className="rounded-2xl bg-[#11100e] p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] ring-1 ring-white/10 sm:p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                ["court", "Court"],
+                ["contest", "Contest"],
+                ["pickup", "Pickup"],
+              ] as const
+            ).map(([id, label]) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setMode(id)}
-                className={`min-h-[40px] rounded-full px-3.5 text-xs font-bold uppercase tracking-wide transition sm:px-4 sm:text-[13px] ${
-                  mode === id
-                    ? "bg-[#ff6b35] text-white"
-                    : "bg-black/45 text-white/70 backdrop-blur-sm hover:bg-black/55 hover:text-white"
+                className={`min-h-[40px] rounded-full px-3.5 text-xs font-bold uppercase tracking-wide transition sm:text-[13px] ${
+                  mode === id ? "bg-[#ff6b35] text-white" : "bg-white/8 text-white/65 hover:bg-white/12 hover:text-white"
                 }`}
               >
                 {label}
               </button>
             ))}
           </div>
+          <div className="rounded-lg bg-black/40 px-2.5 py-1.5 font-mono text-sm tabular-nums text-white">
+            {mode === "contest" ? (
+              <span>
+                <span className="text-[#ffd23f]">{contestScore}</span>
+                <span className="mx-1.5 text-white/30">·</span>
+                {contestLeft}s
+              </span>
+            ) : mode === "pickup" ? (
+              <span>You {pickupScore.you} / 5</span>
+            ) : (
+              <span className="text-xs text-white/70">
+                {activeSpot.meters.toFixed(1)} m
+                <span className="mx-1.5 text-white/30">·</span>
+                {activeSpot.points === 1 ? "free throw" : `${activeSpot.points} pts`}
+              </span>
+            )}
+          </div>
+        </div>
 
-          <div className="flex items-start justify-between gap-2 px-0.5">
-            <div className="min-w-0 rounded-lg bg-black/40 px-2.5 py-1.5 backdrop-blur-sm">
-              {mode === "contest" ? (
-                <p className="font-mono text-sm tabular-nums text-white">
-                  <span className="text-[#ffd23f]">{contestScore}</span>
-                  <span className="mx-1.5 text-white/30">·</span>
-                  <span>{contestLeft}s</span>
-                  <span className="ml-1.5 text-white/45">{CONTEST_SPOTS[contestIndex]?.label}</span>
-                </p>
-              ) : mode === "pickup" ? (
-                <p className="font-mono text-sm tabular-nums text-white">
-                  You {pickupScore.you}
-                  <span className="mx-1 text-white/30">–</span>
-                  {pickupScore.them} Def
-                </p>
-              ) : (
-                <p className="text-xs font-medium text-white/55">Drag ball to aim</p>
-              )}
-            </div>
-            {mode === "contest" && !contestActive ? (
+        <div ref={wrapRef} className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#c9b89a] ring-1 ring-white/10 sm:aspect-[5/4]">
+          <canvas
+            ref={canvasRef}
+            className="absolute inset-0 block h-full w-full touch-none select-none"
+            aria-label="Madina outdoor court. Drag to aim a shot at the 3.05 metre rim."
+          />
+        </div>
+
+        <p className="mt-3 text-center text-sm font-semibold tracking-wide text-[#ffd23f]">{message}</p>
+        <p className="mt-1 text-center text-[11px] uppercase tracking-[0.14em] text-white/40">
+          {activeSpot.name} · {pocketIn ? "release is in" : "release misses"} · rim 3.05 m
+        </p>
+
+        {mode === "court" ? (
+          <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
+            {SPOTS.map((s) => (
               <button
+                key={s.id}
                 type="button"
-                onClick={startContest}
-                className="pointer-events-auto rounded-full bg-[#ff6b35] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-[#e55a2b] active:scale-95"
+                onClick={() => setSpotId(s.id)}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide ${
+                  s.id === spotId ? "bg-[#ff6b35] text-white" : "bg-white/8 text-white/60"
+                }`}
               >
-                Start 45s
+                {s.name}
               </button>
-            ) : null}
+            ))}
           </div>
-        </div>
+        ) : null}
 
-        <canvas ref={canvasRef} className="block w-full touch-none select-none" />
-
-        {/* Feedback */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[42%] z-10 flex justify-center px-4">
-          <p
-            className={`rounded-full bg-black/50 px-4 py-1.5 text-center text-sm font-semibold tracking-wide text-[#ffd23f] backdrop-blur-sm transition duration-300 ease-out ${
-              feedbackFlash ? "scale-105 opacity-100" : "scale-100 opacity-90"
-            }`}
+        <div className="mt-3 flex items-end gap-3 sm:gap-4">
+          <Meter
+            label="Line"
+            value={aimX}
+            display={aimX === 0 ? "0" : `${aimX > 0 ? "R" : "L"} ${Math.abs(Math.round(aimX * 100))}`}
+            min={-0.55}
+            max={0.55}
+            step={0.005}
+            onChange={setAimX}
+            bipolar
+          />
+          <button
+            type="button"
+            onClick={shoot}
+            className="flex h-14 min-w-[7.5rem] shrink-0 items-center justify-center rounded-2xl bg-[#ff6b35] text-base font-black uppercase tracking-wider text-white shadow-[0_8px_24px_rgba(255,107,53,0.35)] hover:bg-[#e55a2b] sm:h-16 sm:min-w-[8.5rem]"
           >
-            {message}
-          </p>
+            Shoot
+          </button>
+          <Meter
+            label="Pace"
+            value={pace}
+            display={`${Math.round(pace * 100)}`}
+            min={0.9}
+            max={1.1}
+            step={0.002}
+            onChange={setPace}
+          />
         </div>
-
-        {/* Court-side meters + shoot */}
-        <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 via-black/50 to-transparent px-3 pb-3 pt-10 sm:px-4 sm:pb-4">
-          <div className="flex items-end gap-3 sm:gap-4">
-            <Meter
-              label="Power"
-              value={power}
-              display={`${Math.round(power * 100)}`}
-              min={0.25}
-              max={1}
-              onChange={setPower}
-            />
-            <button
-              type="button"
-              onPointerDown={() => setShootPressed(true)}
-              onPointerUp={() => setShootPressed(false)}
-              onPointerLeave={() => setShootPressed(false)}
-              onClick={shoot}
-              className={`flex h-14 min-w-[7.5rem] shrink-0 items-center justify-center rounded-2xl bg-[#ff6b35] text-base font-black uppercase tracking-wider text-white shadow-[0_8px_24px_rgba(255,107,53,0.35)] transition duration-150 ease-out hover:bg-[#e55a2b] active:scale-95 sm:h-16 sm:min-w-[8.5rem] sm:text-lg ${
-                shootPressed ? "scale-95" : "scale-100"
-              }`}
-            >
-              Shoot
-            </button>
-            <Meter
-              label="Aim"
-              value={aim}
-              display={aim === 0 ? "·" : aim > 0 ? "R" : "L"}
-              min={-1}
-              max={1}
-              onChange={setAim}
-              bipolar
-            />
-          </div>
-        </div>
+        {mode === "contest" && !contestActive ? (
+          <button
+            type="button"
+            onClick={startContest}
+            className="mt-3 w-full rounded-full bg-white/10 py-2.5 text-xs font-bold uppercase tracking-wide text-white hover:bg-white/15"
+          >
+            Start 45s
+          </button>
+        ) : null}
       </div>
 
-      {/* Quiet stats strip */}
       <div className="mt-4 flex items-baseline justify-between gap-2 border-t border-white/10 pt-3 text-center">
         {(
           [
@@ -747,11 +976,6 @@ export default function CourtGame() {
           </div>
         ))}
       </div>
-      {stats.bestScore > 0 ? (
-        <p className="mt-2 text-center text-[11px] text-white/30">
-          Best contest on this device · {stats.bestScore}
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -762,6 +986,7 @@ function Meter({
   display,
   min,
   max,
+  step,
   onChange,
   bipolar,
 }: {
@@ -770,11 +995,11 @@ function Meter({
   display: string;
   min: number;
   max: number;
+  step: number;
   onChange: (v: number) => void;
   bipolar?: boolean;
 }) {
   const pct = ((value - min) / (max - min)) * 100;
-
   return (
     <label className="flex min-w-0 flex-1 flex-col gap-1">
       <span className="flex items-baseline justify-between text-[10px] font-medium uppercase tracking-[0.12em] text-white/45">
@@ -784,10 +1009,7 @@ function Meter({
       <div className="relative">
         <div className="pointer-events-none absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-white/10">
           {bipolar ? (
-            <div
-              className="absolute top-0 h-full w-1.5 -translate-x-1/2 rounded-full bg-[#ff6b35]"
-              style={{ left: `${pct}%` }}
-            />
+            <div className="absolute top-0 h-full w-1.5 -translate-x-1/2 rounded-full bg-[#ff6b35]" style={{ left: `${pct}%` }} />
           ) : (
             <div className="absolute inset-y-0 left-0 rounded-full bg-[#ff6b35]" style={{ width: `${pct}%` }} />
           )}
@@ -796,7 +1018,7 @@ function Meter({
           type="range"
           min={min}
           max={max}
-          step={0.01}
+          step={step}
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
           aria-label={label}
