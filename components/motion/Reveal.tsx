@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "motion/react";
-import { directionVariant, maskReveal, EASE, DURATION } from "@/lib/motion";
+import { motion, type Variants } from "motion/react";
+import { directionVariant, maskReveal, EASE, DURATION, usePrefersReducedMotion } from "@/lib/motion";
 
 interface RevealProps {
   children: React.ReactNode;
@@ -29,22 +29,16 @@ export default function Reveal({
   delay = 0,
   as = "div",
 }: RevealProps) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const MotionTag = motion[as];
-
-  if (reduced) {
-    const Tag = as;
-    return <Tag className={className}>{children}</Tag>;
-  }
-
   const variants: Variants = mask ? maskReveal : directionVariant(from);
 
   return (
     <MotionTag
       className={className}
-      variants={variants}
-      initial="hidden"
-      whileInView="show"
+      variants={reduced ? undefined : variants}
+      initial={reduced ? false : "hidden"}
+      whileInView={reduced ? undefined : "show"}
       viewport={{ once: true, margin: "-10% 0px -10% 0px" }}
       transition={{ delay, duration: mask ? DURATION.slow : DURATION.base, ease: EASE }}
     >

@@ -10,7 +10,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useReducedMotion, type Variants, type Transition } from "motion/react";
+import { type Variants, type Transition } from "motion/react";
 
 /** Signature easing — an easeOutExpo-like curve used across the whole site. */
 export const EASE = [0.22, 1, 0.36, 1] as const;
@@ -108,12 +108,34 @@ export function useIsDesktopPointer(): boolean {
 }
 
 /**
+ * SSR-safe `prefers-reduced-motion` hook.
+ * Returns `true` during SSR and initial hydration so server and client always
+ * render identical markup (avoiding hydration mismatches and hidden SSR content),
+ * then syncs with the user's media query after mount.
+ */
+export function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(true);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) {
+      setReduced(false);
+      return;
+    }
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return reduced;
+}
+
+/**
  * Gate for rich/pointer-driven motion: desktop pointer AND motion not reduced.
- * Reveals should use `useReducedMotion` directly instead, since they still run
+ * Reveals should use `usePrefersReducedMotion` directly instead, since they still run
  * (simplified) on mobile.
  */
 export function useMotionAllowed(): boolean {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const desktop = useIsDesktopPointer();
   return desktop && !reduced;
 }

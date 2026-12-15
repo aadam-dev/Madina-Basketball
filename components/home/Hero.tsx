@@ -3,10 +3,10 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
-import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import HeroBackground from "@/components/HeroBackground";
 import MagneticButton from "@/components/motion/MagneticButton";
-import { EASE } from "@/lib/motion";
+import { usePrefersReducedMotion } from "@/lib/motion";
 
 /**
  * Cinematic homepage hero: scroll parallax on the video/texture layers,
@@ -14,7 +14,7 @@ import { EASE } from "@/lib/motion";
  * scroll cue. Reduced-motion users get the full content, rendered static.
  */
 export default function Hero() {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const ref = useRef<HTMLElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -27,24 +27,6 @@ export default function Hero() {
   const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
   const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "-12%"]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-
-  // Mount reveal helpers (skipped entirely under reduced motion).
-  const line = (delay: number) =>
-    reduced
-      ? {}
-      : {
-          initial: { y: "110%" },
-          animate: { y: "0%" },
-          transition: { duration: 0.9, ease: EASE, delay },
-        };
-  const rise = (delay: number) =>
-    reduced
-      ? {}
-      : {
-          initial: { opacity: 0, y: 20 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.6, ease: EASE, delay },
-        };
 
   return (
     <section ref={ref} className="relative min-h-screen flex items-center overflow-hidden bg-[#0a0a0a]">
@@ -78,31 +60,31 @@ export default function Hero() {
               <span key="b" className="pill bg-white/10 border border-white/20 text-white/70">Est. June 2025</span>,
               <span key="c" className="pill bg-[#ff6b35]/20 border border-[#ff6b35]/40 text-[#ff6b35]">Libya Quarters, Madina</span>,
             ].map((badge, i) => (
-              <motion.div key={i} {...rise(0.1 + i * 0.08)}>{badge}</motion.div>
+              <div key={i} className="animate-fade-up" style={{ animationDelay: `${0.05 + i * 0.06}s` }}>{badge}</div>
             ))}
           </div>
 
           {/* Kinetic headline */}
           <h1 className="text-[clamp(3.5rem,11vw,9rem)] font-black text-white uppercase tracking-[-0.04em] leading-[0.9] mb-6">
             <span className="block overflow-hidden">
-              <motion.span className="block" {...line(0.25)}>MADINA</motion.span>
+              <span className="block animate-hero-line" style={{ animationDelay: "0.1s" }}>MADINA</span>
             </span>
             <span className="block overflow-hidden">
-              <motion.span className="block" {...line(0.38)}>
+              <span className="block animate-hero-line" style={{ animationDelay: "0.2s" }}>
                 <span className="text-[#ff6b35]">BASKET</span>BALL
-              </motion.span>
+              </span>
             </span>
           </h1>
 
-          <motion.p
-            className="text-lg sm:text-xl text-white/65 max-w-xl mb-10 font-medium leading-relaxed"
-            {...rise(0.55)}
+          <p
+            className="text-lg sm:text-xl text-white/65 max-w-xl mb-10 font-medium leading-relaxed animate-fade-up"
+            style={{ animationDelay: "0.3s" }}
           >
             Community-built. Community-run. Libya Quarters&apos; premier basketball court — home to pick-up games, training, and tournament rivalries.
-          </motion.p>
+          </p>
 
           {/* CTAs */}
-          <motion.div className="flex flex-wrap gap-4" {...rise(0.68)}>
+          <div className="flex flex-wrap gap-4 animate-fade-up" style={{ animationDelay: "0.38s" }}>
             <MagneticButton>
               <Link
                 href="/register"
@@ -121,12 +103,12 @@ export default function Hero() {
                 Our Journey
               </Link>
             </MagneticButton>
-          </motion.div>
+          </div>
 
-          <motion.div className="flex items-center gap-2 mt-10 text-white/35 text-sm" {...rise(0.8)}>
+          <div className="flex items-center gap-2 mt-10 text-white/35 text-sm animate-fade-up" style={{ animationDelay: "0.45s" }}>
             <MapPin className="w-4 h-4" />
             Libya Quarters, Madina, Accra, Ghana
-          </motion.div>
+          </div>
         </div>
       </motion.div>
 

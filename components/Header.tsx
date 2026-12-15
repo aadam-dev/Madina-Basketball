@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowRight } from "lucide-react";
+import { useLenis } from "lenis/react";
 
 const NAV_LINKS = [
   { href: "/about",     label: "About" },
@@ -23,6 +24,7 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const lenis = useLenis();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -30,15 +32,20 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Lock body scroll when mobile menu is open
+  // Lock body scroll and pause Lenis when mobile menu is open
   useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
+      lenis?.stop();
     } else {
       document.body.style.overflow = "";
+      lenis?.start();
     }
-    return () => { document.body.style.overflow = ""; };
-  }, [open]);
+    return () => {
+      document.body.style.overflow = "";
+      lenis?.start();
+    };
+  }, [open, lenis]);
 
   return (
     <>
@@ -124,7 +131,7 @@ export default function Header() {
 
       {/* ── Full-screen mobile overlay ── */}
       {open && (
-        <div className="fixed inset-0 z-[60] bg-[#0a0a0a] flex flex-col lg:hidden">
+        <div data-lenis-prevent className="fixed inset-0 z-[60] bg-[#0a0a0a] flex flex-col lg:hidden">
           {/* Top bar */}
           <div className="flex items-center justify-between px-4 h-[4.5rem] border-b border-white/8 flex-shrink-0">
             <Link href="/" className="flex items-center gap-3 group" onClick={() => setOpen(false)}>

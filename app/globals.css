@@ -17,6 +17,8 @@
 /* ─── Base ───────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+html.lenis,
+html.lenis body { scroll-behavior: auto !important; }
 body {
   font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: #1a1a1a;
@@ -187,17 +189,23 @@ h5, h6 { font-weight: 600; }
 }
 .animate-scroll-cue { animation: scrollCue 2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 
+@keyframes heroLine {
+  from { transform: translateY(110%); }
+  to   { transform: translateY(0); }
+}
+.animate-hero-line { animation: heroLine 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
 /* Hide the native pointer only when the custom cursor is active (desktop pointer). */
 html.has-custom-cursor,
-html.has-custom-cursor a,
-html.has-custom-cursor button,
-html.has-custom-cursor [data-cursor] { cursor: none; }
+html.has-custom-cursor * { cursor: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-scroll-cue,
   .animate-marquee,
   .animate-pulse-slow,
-  .animate-node-glow { animation: none !important; }
+  .animate-node-glow,
+  .animate-fade-up,
+  .animate-hero-line { animation: none !important; }
 }
 
 /* ─── Form court vibe ──────────────────────────────────────────────────────── */

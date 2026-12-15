@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
+import { useLenis } from "lenis/react";
 import { ageFromDob } from "@/lib/forms/phone";
 import {
   AREAS,
@@ -69,8 +70,15 @@ const STEPS = ["Your child", "You", "Sessions", "Agree"];
 
 export default function KidsEnrollForm() {
   const styles = toneClasses(tone);
+  const lenis = useLenis();
   const startedAt = useRef(Date.now());
   const top = useRef<HTMLDivElement>(null);
+
+  function scrollToFormTop() {
+    if (!top.current) return;
+    if (lenis) lenis.scrollTo(top.current);
+    else top.current.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   const [step, setStep] = useState(0);
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -151,7 +159,7 @@ export default function KidsEnrollForm() {
     setErrors(mine);
     if (Object.keys(mine).length > 0) return;
     setStep((current) => current + 1);
-    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToFormTop();
   }
 
   async function submit() {
@@ -177,7 +185,7 @@ export default function KidsEnrollForm() {
         return;
       }
       setDone(true);
-      top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToFormTop();
     } catch {
       setFormError("We could not reach the server. Try again, or message us on WhatsApp.");
     } finally {

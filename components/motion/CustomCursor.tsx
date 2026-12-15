@@ -25,12 +25,21 @@ function Cursor() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.add("has-custom-cursor");
+    if (visible) {
+      root.classList.add("has-custom-cursor");
+    } else {
+      root.classList.remove("has-custom-cursor");
+    }
+    return () => {
+      root.classList.remove("has-custom-cursor");
+    };
+  }, [visible]);
 
+  useEffect(() => {
     const move = (e: MouseEvent) => {
       x.set(e.clientX);
       y.set(e.clientY);
-      if (!visible) setVisible(true);
+      setVisible(true);
       const target = (e.target as HTMLElement)?.closest?.("[data-cursor], a, button");
       setHovering(!!target);
     };
@@ -41,9 +50,8 @@ function Cursor() {
     return () => {
       window.removeEventListener("mousemove", move);
       document.removeEventListener("mouseleave", leave);
-      root.classList.remove("has-custom-cursor");
     };
-  }, [x, y, visible]);
+  }, [x, y]);
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[70]" style={{ opacity: visible ? 1 : 0 }}>

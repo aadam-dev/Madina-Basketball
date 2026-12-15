@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useScroll, useSpring, useReducedMotion } from "motion/react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { usePrefersReducedMotion } from "@/lib/motion";
 
 /**
  * Thin brand-orange progress bar pinned to the very top of the viewport,
@@ -8,7 +9,7 @@ import { motion, useScroll, useSpring, useReducedMotion } from "motion/react";
  * Hidden entirely for reduced-motion users.
  */
 export default function ScrollProgress() {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
 
