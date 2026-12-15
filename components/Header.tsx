@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { href: "/team",      label: "Leadership" },
   { href: "/teams",     label: "Our Teams" },
   { href: "/training",  label: "Training" },
+  { href: "/kids",      label: "Kids" },
   { href: "/media",     label: "Media" },
   { href: "/partners",  label: "Partners" },
   { href: "/play",      label: "Play" },

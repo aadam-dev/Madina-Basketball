@@ -24,6 +24,11 @@ import {
   JOIN_ROLES,
   MANAGEMENT_AREAS,
   COACH_SESSIONS,
+  KIDS_EXPERIENCE,
+  KIDS_MAX_AGE,
+  KIDS_MAX_CHILDREN,
+  KIDS_MIN_AGE,
+  KIDS_SLOTS,
   type ConsentKey,
 } from "./policies";
 
@@ -58,7 +63,7 @@ const phoneField = z.string().trim().transform((value, ctx) => {
 });
 
 const consentInput = z.object({
-  key: z.enum(["rules", "privacy", "impact", "photo", "recognition"]),
+  key: z.enum(["rules", "privacy", "impact", "photo", "recognition", "guardian"]),
   required: z.boolean(),
   accepted: z.boolean(),
   policy_version: z.literal(POLICY_VERSION),
@@ -359,6 +364,84 @@ export const supportSchema = z
     recognize_publicly: value.consents.find((item) => item.key === "recognition")?.accepted === true,
   }));
 
+const kidChild = z.object({
+  child_name: requiredText("Child's name"),
+  child_dob: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter the child's date of birth."),
+  child_gender: z.union([z.enum(GENDERS), z.literal("")]).transform((value) => (value === "" ? null : value)),
+  school: optionalText(160),
+  experience: z.enum(KIDS_EXPERIENCE, { errorMap: () => ({ message: "Choose how much they have played." }) }),
+  medical_notes: optionalText(500),
+});
+
+export const kidsEnrollmentSchema = z
+  .object({
+    guardian_name: requiredText("Your name"),
+    guardian_relationship: z.enum(RELATIONSHIPS, { errorMap: () => ({ message: "Choose your relationship to the child." }) }),
+    guardian_phone: phoneField,
+    guardian_whatsapp: z.string().trim().optional().transform((value, ctx) => {
+      if (!value) return null;
+      const normalized = normalizeGhanaPhone(value);
+      if (!normalized) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Enter a Ghana phone number, like 024 000 0000." });
+        return z.NEVER;
+      }
+      return normalized;
+    }),
+    guardian_email: emailField,
+    area: z.enum(AREAS, { errorMap: () => ({ message: "Choose an area." }) }),
+    area_other: z.string().trim().max(80).optional().transform((value) => value || null),
+    children: z
+      .array(kidChild)
+      .min(1, "Add at least one child.")
+      .max(KIDS_MAX_CHILDREN, `Up to ${KIDS_MAX_CHILDREN} children per form.`),
+    emergency_name: requiredText("Emergency contact name"),
+    emergency_phone: phoneField,
+    pickup_names: optionalText(300),
+    sessions_per_week: z.coerce
+      .number()
+      .refine((value) => value === 2 || value === 3, "Choose 2 or 3 sessions a week."),
+    preferred_slots: z.array(z.enum(KIDS_SLOTS)).min(1, "Choose at least one time that works."),
+    heard_from: z.union([z.enum(HEARD_FROM), z.literal("")]).transform((value) => (value === "" ? null : value)),
+    notes: optionalText(1000),
+    consents: consentsField([
+      { key: "guardian", required: true },
+      { key: "rules", required: true },
+      { key: "privacy", required: true },
+      { key: "photo", required: false },
+    ]),
+  })
+  .superRefine((value, ctx) => {
+    value.children.forEach((child, index) => {
+      const age = ageFromDob(child.child_dob);
+      if (age === null || age < KIDS_MIN_AGE || age > KIDS_MAX_AGE) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [`child_${index}_dob`],
+          message: `Madina Minis is for ages ${KIDS_MIN_AGE} to ${KIDS_MAX_AGE}.`,
+        });
+      }
+    });
+    if ((value.area === "Other" || value.area === "Nearby community") && !value.area_other) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["area_other"], message: "Tell us the area." });
+    }
+    if (value.emergency_phone === value.guardian_phone) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["emergency_phone"],
+        message: "Use a second number, in case we cannot reach you.",
+      });
+    }
+  })
+  .transform((value) => ({
+    ...value,
+    photo_consent: value.consents.find((item) => item.key === "photo")?.accepted === true,
+  }));
+
+export const kidsReviewSchema = z.object({
+  status: z.enum(["new", "contacted", "trial_booked", "enrolled", "waitlist", "withdrawn"]),
+  admin_notes: optionalText(2000),
+});
+
 export const registrationReviewSchema = z.object({
   status: z.enum(["new", "confirmed", "waitlist", "inactive"]),
   admin_notes: optionalText(2000),
@@ -399,6 +482,7 @@ export type RegisterInput = z.input<typeof registerSchema>;
 export type BookingInput = z.input<typeof bookingSchema>;
 export type ContactInput = z.input<typeof contactSchema>;
 export type SupportInput = z.input<typeof supportSchema>;
+export type KidsEnrollmentInput = z.input<typeof kidsEnrollmentSchema>;
 export type RoleApplicationInput = z.input<typeof roleApplicationSchema>;
 
 export function fieldErrors(error: z.ZodError): Record<string, string> {

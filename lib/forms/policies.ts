@@ -10,6 +10,27 @@ export const PLAYING_POSITIONS = ["guard", "forward", "center", "flexible"] as c
 export const AVAILABLE_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 export const AVAILABLE_TIMES = ["morning", "afternoon", "evening"] as const;
 
+export const KIDS_MONTHLY_FEE_GHS = 200;
+export const KIDS_MIN_AGE = 5;
+export const KIDS_MAX_AGE = 12;
+export const KIDS_EXPERIENCE = ["never", "a_little", "regular"] as const;
+export const KIDS_SLOTS = ["weekday_after_school", "saturday_morning", "sunday_afternoon"] as const;
+export const KIDS_SLOT_LABELS: Record<(typeof KIDS_SLOTS)[number], string> = {
+  weekday_after_school: "Weekdays after school",
+  saturday_morning: "Saturday morning",
+  sunday_afternoon: "Sunday afternoon",
+};
+export const KIDS_MAX_CHILDREN = 4;
+export const KIDS_STATUSES = [
+  { value: "new", label: "New" },
+  { value: "contacted", label: "Contacted" },
+  { value: "trial_booked", label: "Trial booked" },
+  { value: "enrolled", label: "Enrolled" },
+  { value: "waitlist", label: "Waitlist" },
+  { value: "withdrawn", label: "Withdrawn" },
+];
+
+
 export const JOIN_ROLES = ["volunteer", "coach", "management"] as const;
 export const MANAGEMENT_AREAS = ["operations", "finance", "events", "comms", "youth"] as const;
 export const COACH_SESSIONS = ["weekday_mornings", "weekday_evenings", "weekends", "flexible"] as const;
@@ -67,7 +88,7 @@ export const DURATION_HOURS: Record<(typeof DURATIONS)[number], number> = {
   "Full day (6+ hours)": 6,
 };
 
-export type ConsentKey = "rules" | "privacy" | "impact" | "photo" | "recognition";
+export type ConsentKey = "rules" | "privacy" | "impact" | "photo" | "recognition" | "guardian";
 
 export type ConsentInput = {
   key: ConsentKey;
@@ -105,6 +126,12 @@ export const CONSENT_COPY: Record<
     href: "/privacy#your-information",
     summary:
       "This is optional. If you agree, we may use photos or video of you at the court in community updates. You can still register if you leave this unchecked.",
+  },
+  guardian: {
+    title: "Parent or guardian agreement",
+    href: "/kids#guardian-agreement",
+    summary:
+      "You are the child's parent or legal guardian and you agree to them taking part in Madina Minis training. Basketball is a physical sport and small knocks happen. Coaches give basic first aid and call you, or your emergency contact, straight away if anything more serious happens. Your child is only released to you or to a named pickup person.",
   },
   recognition: {
     title: "Public recognition",

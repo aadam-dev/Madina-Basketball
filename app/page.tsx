@@ -209,6 +209,27 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ══ KIDS TRAINING ════════════════════════════════════════════ */}
+      <section className="border-b border-white/5 bg-[#0a0a0a]">
+        <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
+          <Link
+            href="/kids"
+            className="group flex flex-col gap-5 rounded-2xl border border-[#ff6b35]/30 bg-gradient-to-r from-[#ff6b35]/15 via-[#ff6b35]/5 to-transparent p-6 transition-colors hover:border-[#ff6b35]/60 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+          >
+            <div>
+              <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#ff6b35]">New · Ages 5 to 12</p>
+              <h2 className="mt-2 text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">Madina Minis kids training</h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">
+                2 or 3 coached sessions a week for GHS 200 a month. First session free. Parents enrol online in three minutes.
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-[#ff6b35] px-5 py-3 text-sm font-bold uppercase tracking-wider text-white transition group-hover:bg-[#e55a2b] sm:self-center">
+              Enrol your child <ArrowRight className="h-4 w-4" />
+            </span>
+          </Link>
+        </div>
+      </section>
+
       {/* ══ HIGHLIGHTS REEL ══════════════════════════════════════════ */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#0d0d0d] court-lines relative overflow-hidden">
         <span className="watermark text-white bottom-0 right-0">HOOPS</span>

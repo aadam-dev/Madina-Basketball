@@ -5,7 +5,7 @@ import { clientIp, rateLimit } from "./rate-limit";
 import { notifyAdmins } from "@/lib/notify";
 
 type Alert = {
-  type: "registration" | "booking" | "contact" | "support" | "join";
+  type: "registration" | "booking" | "contact" | "support" | "join" | "kids";
   title: string;
   message: string;
   link: string;

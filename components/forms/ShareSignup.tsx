@@ -16,9 +16,17 @@ const SHARE_TEXT =
 export function ShareSignup({
   path = DEFAULT_PATH,
   absoluteUrl,
+  text = SHARE_TEXT,
+  title = "Madina Basketball — Register to Play",
+  label = "Share signup",
+  heading = "Send this link to players",
 }: {
   path?: string;
   absoluteUrl?: string;
+  text?: string;
+  title?: string;
+  label?: string;
+  heading?: string;
 }) {
   const [url, setUrl] = useState(absoluteUrl || path);
   const [copied, setCopied] = useState(false);
@@ -44,8 +52,8 @@ export function ShareSignup({
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({
-          title: "Madina Basketball — Register to Play",
-          text: SHARE_TEXT,
+          title,
+          text,
           url: absolute,
         });
         return;
@@ -56,14 +64,14 @@ export function ShareSignup({
     await copyLink();
   }
 
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${url}`)}`;
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
 
   return (
     <div className="rounded-2xl border border-[#ff6b35]/20 bg-white/80 p-4 shadow-sm backdrop-blur-sm sm:p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#ff6b35]">Share signup</p>
-          <p className="mt-1 text-sm font-semibold text-slate-900">Send this link to players</p>
+          <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#ff6b35]">{label}</p>
+          <p className="mt-1 text-sm font-semibold text-slate-900">{heading}</p>
           <p className="mt-1 truncate font-mono text-xs text-slate-500" title={url}>
             {url}
           </p>

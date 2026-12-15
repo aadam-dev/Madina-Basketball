@@ -20,8 +20,7 @@ import {
   UserCog,
   UserPlus,
   Users,
-  X,
-} from "lucide-react";
+  X, Baby } from "lucide-react";
 import LogoutButton from "@/components/admin/LogoutButton";
 import NotificationBell from "@/components/admin/NotificationBell";
 
@@ -39,6 +38,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
     label: "Inbox",
     items: [
       { href: "/admin/registrations", label: "Registrations", icon: ClipboardList },
+      { href: "/admin/kids", label: "Kids training", icon: Baby },
       { href: "/admin/join", label: "Join", icon: UserPlus },
       { href: "/admin/bookings", label: "Bookings", icon: Calendar },
       { href: "/admin/messages", label: "Messages", icon: Inbox },

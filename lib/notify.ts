@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 const ALERT_TIMEOUT_MS = 4000;
 
 type Alert = {
-  type: "registration" | "booking" | "contact" | "support" | "join" | "general";
+  type: "registration" | "booking" | "contact" | "support" | "join" | "kids" | "general";
   title: string;
   message: string;
   link: string;

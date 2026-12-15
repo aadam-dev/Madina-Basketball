@@ -14,6 +14,7 @@ const LINKS_COURT = [
 const LINKS_GET_INVOLVED = [
   { href: "/join",         label: "Join the Court" },
   { href: "/register",     label: "Register to Play" },
+  { href: "/kids",         label: "Kids Training" },
   { href: "/play",         label: "Play the Court Game" },
   { href: "/book",         label: "Book the Court" },
   { href: "/partners",     label: "Partners & Sponsors" },

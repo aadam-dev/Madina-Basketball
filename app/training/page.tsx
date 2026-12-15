@@ -80,6 +80,33 @@ export default function Training() {
         </div>
       </section>
 
+      {/* ── Kids programme ── */}
+      <section className="border-b border-white/6 py-12 sm:py-16">
+        <div className="container mx-auto px-6 lg:px-8">
+          <div className="mx-auto grid max-w-6xl gap-8 rounded-3xl border border-[#ff6b35]/30 bg-gradient-to-br from-[#ff6b35]/15 to-transparent p-8 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:p-12">
+            <div>
+              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">For parents · Ages 5 to 12</p>
+              <h2 className="text-3xl font-black uppercase tracking-tight mb-4 sm:text-4xl">Madina Minis</h2>
+              <p className="text-white/60 leading-relaxed mb-6 max-w-xl">
+                Our kids programme. Coached sessions grouped by age, where children learn footwork, dribbling,
+                passing and shooting through games, and pick up respect and teamwork on the way.
+              </p>
+              <Link
+                href="/kids"
+                className="btn-press inline-flex items-center gap-2 px-6 py-3 bg-[#ff6b35] text-white font-bold text-sm rounded-lg hover:bg-[#e55a2b] uppercase tracking-wider"
+              >
+                See the programme and enrol <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-[#0a0a0a]/70 p-6">
+              <p className="text-4xl font-black tracking-tight">GHS 200<span className="text-base font-semibold text-white/45"> / month</span></p>
+              <p className="mt-1 text-sm text-white/50">per child · 2 or 3 sessions a week</p>
+              <p className="mt-4 text-sm text-white/65">First session free. Pay after, if your child enjoys it.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── Training Sessions ── */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#0d0d0d]">
         <div className="container mx-auto px-6 lg:px-8">
