@@ -36,7 +36,7 @@ const poppins = Poppins({
  * SEO Metadata
  * Used for search engines and social media sharing
  */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://madinaball.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://madinabball.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
