@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, MessageCircle } from "lucide-react";
+import { useLenis } from "lenis/react";
 
 export default function FloatingActions() {
   const [visible, setVisible] = useState(false);
+  const lenis = useLenis();
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 400);
@@ -13,7 +15,10 @@ export default function FloatingActions() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const scrollTop = () => {
+    if (lenis) lenis.scrollTo(0, { duration: 1.1 });
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="fixed bottom-6 right-5 z-40 flex flex-col gap-3 items-center">

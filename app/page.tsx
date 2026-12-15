@@ -7,9 +7,10 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import EventCard from "@/components/EventCard";
-import HeroBackground from "@/components/HeroBackground";
 import AnimateIn from "@/components/AnimateIn";
 import CountUp from "@/components/CountUp";
+import Hero from "@/components/home/Hero";
+import Marquee from "@/components/motion/Marquee";
 
 /* ─── Data fetchers ───────────────────────────────────────────────── */
 
@@ -97,71 +98,8 @@ export default async function Home() {
   return (
     <div className="min-h-screen">
 
-      {/* ══ HERO ══════════════════════════════════════════════════════ */}
-      <section className="relative min-h-screen flex items-center overflow-hidden bg-[#0a0a0a]">
-        {/* Video + overlay stack */}
-        <div className="absolute inset-0">
-          <HeroBackground />
-          <div className="absolute inset-0 bg-black/45" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-[#0a0a0a]/20" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a]/60 via-transparent to-transparent" />
-        </div>
-        {/* Court texture */}
-        <div className="absolute inset-0 court-lines opacity-50 pointer-events-none" />
-        {/* Orange left-edge accent */}
-        <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-transparent via-[#ff6b35] to-transparent" />
-
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-16 sm:py-20 lg:py-28">
-          <div className="max-w-5xl">
-            {/* Badges */}
-            <div className="flex flex-wrap gap-3 mb-8">
-              <span className="pill bg-green-500/20 border border-green-500/40 text-green-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse-slow" />
-                Court Active
-              </span>
-              <span className="pill bg-white/10 border border-white/20 text-white/70">Est. June 2025</span>
-              <span className="pill bg-[#ff6b35]/20 border border-[#ff6b35]/40 text-[#ff6b35]">Libya Quarters, Madina</span>
-            </div>
-
-            {/* Headline */}
-            <h1 className="text-[clamp(3.5rem,11vw,9rem)] font-black text-white uppercase tracking-[-0.04em] leading-[0.9] mb-6">
-              MADINA<br />
-              <span className="text-[#ff6b35]">BASKET</span>BALL
-            </h1>
-
-            <p className="text-lg sm:text-xl text-white/65 max-w-xl mb-10 font-medium leading-relaxed">
-              Community-built. Community-run. Libya Quarters&apos; premier basketball court — home to pick-up games, training, and tournament rivalries.
-            </p>
-
-            {/* CTAs */}
-            <div className="flex flex-wrap gap-4">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2.5 px-8 py-4 bg-[#ff6b35] text-white font-bold text-sm uppercase tracking-wider rounded-xl hover:bg-[#e55a2b] transition-all hover:scale-105 shadow-xl shadow-[#ff6b35]/25"
-              >
-                Register to Play <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/journey"
-                className="inline-flex items-center gap-2.5 px-8 py-4 bg-white/10 backdrop-blur-sm border border-white/25 text-white font-bold text-sm uppercase tracking-wider rounded-xl hover:bg-white/20 transition-all"
-              >
-                Our Journey
-              </Link>
-            </div>
-
-            <div className="flex items-center gap-2 mt-10 text-white/35 text-sm">
-              <MapPin className="w-4 h-4" />
-              Libya Quarters, Madina, Accra, Ghana
-            </div>
-          </div>
-        </div>
-
-        {/* Scroll hint */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-35">
-          <span className="text-white text-[0.55rem] font-bold tracking-[0.3em] uppercase">Scroll</span>
-          <div className="w-px h-8 bg-white/50" />
-        </div>
-      </section>
+      {/* ══ HERO (cinematic, motion) ══════════════════════════════════ */}
+      <Hero />
 
       {/* ══ ANNOUNCEMENTS ═════════════════════════════════════════════ */}
       {announcements.length > 0 && (
@@ -229,6 +167,12 @@ export default async function Home() {
           </Link>
         </div>
       </section>
+
+      {/* ══ BRAND TICKER ═════════════════════════════════════════════ */}
+      <Marquee
+        items={["Pick-Up Games", "Training Sessions", "Tournament Nights", "Zurak Basketball", "Madina Old Gees", "Community-Built"]}
+        speed={30}
+      />
 
       {/* ══ HIGHLIGHTS REEL ══════════════════════════════════════════ */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#0d0d0d] court-lines relative overflow-hidden">
