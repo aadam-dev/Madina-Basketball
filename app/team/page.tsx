@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import SafeImage from "@/components/SafeImage";
 import { supabase } from "@/lib/supabase";
+import { getMessages } from "@/lib/i18n/server";
 
 export const revalidate = 60;
 
@@ -76,6 +77,7 @@ async function getTeamMembers(): Promise<TeamMember[]> {
 }
 
 export default async function Team() {
+  const { t } = getMessages();
   const allMembers = await getTeamMembers();
 
   const executiveBody  = allMembers.filter(m => m.section === "executive");
@@ -173,18 +175,17 @@ export default async function Team() {
         <div className="container mx-auto px-6 lg:px-8 py-16 lg:py-24 relative z-10">
           <div className="max-w-xl">
             <span className="pill bg-[#ff6b35]/15 text-[#ff6b35] border border-[#ff6b35]/30 mb-5 inline-flex">
-              Leadership
+              {t.team.heroBadge}
             </span>
             <h1
               className="text-white font-black uppercase leading-none mb-5"
               style={{ fontSize: "clamp(2.8rem,8vw,6rem)", letterSpacing: "-0.04em" }}
             >
-              THE PEOPLE<br />
-              <span className="text-[#ff6b35]">BEHIND</span> THE COURT
+              {t.team.heroTitle1}<br />
+              <span className="text-[#ff6b35]">{t.team.heroBehind}</span>{t.team.heroCourt}
             </h1>
             <p className="text-white/50 max-w-xl text-base leading-relaxed">
-              From strategy to court operations: meet the team
-              building Madina Basketball into something that lasts.
+              {t.team.heroSubtitle}
             </p>
           </div>
         </div>
@@ -192,28 +193,27 @@ export default async function Team() {
 
       {/* ── Team Grid ── */}
       <div className="container mx-auto px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-        <Section title="Executive Leadership" members={sortedExec} isLead />
-        <Section title="Coaching Staff"       members={sortedCoach} />
-        <Section title="Maintenance & Oversight" members={maintenance} />
-        <Section title="Key Stakeholders"     members={stakeholders} />
-        <Section title="Media & Comms"        members={mediaTeam} />
+        <Section title={t.team.sectionExec} members={sortedExec} isLead />
+        <Section title={t.team.sectionCoach}       members={sortedCoach} />
+        <Section title={t.team.sectionMaintenance} members={maintenance} />
+        <Section title={t.team.sectionStakeholders}     members={stakeholders} />
+        <Section title={t.team.sectionMedia}        members={mediaTeam} />
       </div>
 
       {/* ── CTA ── */}
       <section className="border-t border-white/8 bg-[#0d0d0d] py-12 sm:py-16 lg:py-20">
         <div className="container mx-auto px-6 lg:px-8 text-center">
           <h2 className="text-2xl font-black text-white uppercase tracking-tight mb-4">
-            Want to get involved?
+            {t.team.ctaTitle}
           </h2>
           <p className="text-white/45 max-w-md mx-auto mb-8 text-sm">
-            Whether as a volunteer, coach, or community supporter, there is always
-            a place for you at Madina Basketball.
+            {t.team.ctaText}
           </p>
           <Link
             href="/contact"
             className="inline-flex items-center gap-2 px-8 py-3 bg-[#ff6b35] text-white font-bold text-sm rounded-lg hover:bg-[#e55a2b] transition-colors uppercase tracking-wider"
           >
-            <Mail className="w-4 h-4" /> Get in Touch
+            <Mail className="w-4 h-4" /> {t.team.ctaBtn}
           </Link>
         </div>
       </section>
