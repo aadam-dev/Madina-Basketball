@@ -3,25 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import AnimateIn from "@/components/AnimateIn";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import { getMessages } from "@/lib/i18n/server";
 
 export default function Court() {
-  const features = [
-    { icon: Ruler,       title: "Functional Court",  text: "A fully playable court with markings: three-point line, free-throw line, and key. Falls short of FIBA full-standard dimensions but is very much functional for games. Upgrading to full size is a key goal." },
-    { icon: CheckCircle, title: "Quality Rims",       text: "Professional-grade basketball rims installed at regulation height on both ends." },
-    { icon: CheckCircle, title: "Renovated Surface",  text: "Resurfaced and ready for play. Proper grip, bounce, and colour-coded zones." },
-    { icon: CheckCircle, title: "Clear Markings",     text: "Professional court markings freshly painted after renovation." },
-    { icon: Users,       title: "Open to All",        text: "Accessible to players of all ages and levels. Open to the whole neighbourhood." },
-    { icon: Clock,       title: "Maintained",         text: "Regular maintenance keeps the court in excellent condition for ongoing use and events." },
-  ];
-
-  const rules = [
-    "Respect the court and other players. Keep the environment positive and inclusive.",
-    "Book in advance for organised games, training sessions, or events.",
-    "Pick-up games are welcome during non-booked hours on a first-come, first-served basis.",
-    "Keep the court clean. Dispose of trash properly and report any issues.",
-    "Use appropriate footwear and equipment.",
-    "Schools and teams should contact us for special booking arrangements.",
-  ];
+  const { t } = getMessages();
+  const featureIcons = [Ruler, CheckCircle, CheckCircle, CheckCircle, Users, Clock];
+  const features = t.court.features.map((f, i) => ({ icon: featureIcons[i], ...f }));
+  const rules = t.court.rules;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
@@ -44,17 +32,16 @@ export default function Court() {
         <div className="relative container mx-auto px-6 lg:px-8 py-16 lg:py-28">
           <span className="pill bg-green-500/20 border border-green-500/40 text-green-300 mb-5 inline-flex">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-            Court Active
+            {t.court.badgeActive}
           </span>
           <h1
             className="font-black uppercase leading-none mb-5"
             style={{ fontSize: "clamp(2.8rem,8vw,6rem)", letterSpacing: "-0.04em" }}
           >
-            THE&nbsp;<span className="text-[#ff6b35]">COURT</span>
+            {t.court.heroTitle1}&nbsp;<span className="text-[#ff6b35]">{t.court.heroTitle2}</span>
           </h1>
           <p className="text-white/55 max-w-lg text-base leading-relaxed">
-            Renovated, professionally marked, and actively used for play.
-            Libya Quarters, Madina.
+            {t.court.heroSubtitle}
           </p>
         </div>
       </section>
@@ -67,17 +54,16 @@ export default function Court() {
               <CheckCircle className="w-6 h-6 text-green-400" />
             </div>
             <div>
-              <p className="text-white font-black uppercase tracking-tight">Court Status: Active</p>
+              <p className="text-white font-black uppercase tracking-tight">{t.court.statusTitle}</p>
               <p className="text-white/50 text-sm mt-0.5">
-                Fully operational and ready for play. Renovated with proper surface treatment,
-                markings, rims, and all infrastructure needed for regular games and events.
+                {t.court.statusText}
               </p>
             </div>
             <Link
               href="/book"
               className="flex-shrink-0 px-5 py-2.5 bg-[#ff6b35] text-white text-sm font-bold rounded-lg hover:bg-[#e55a2b] transition-colors uppercase tracking-wider"
             >
-              Book Now
+              {t.court.bookNow}
             </Link>
           </div>
         </div>
@@ -86,9 +72,9 @@ export default function Court() {
       {/* ── Before / After Slider ── */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#0d0d0d]">
         <div className="container mx-auto px-6 lg:px-8 max-w-4xl">
-          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Transformation</p>
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-3">Then vs Now</h2>
-          <p className="text-white/45 text-sm mb-8">Drag the handle to see what the community built.</p>
+          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.court.transformEyebrow}</p>
+          <h2 className="text-3xl font-black uppercase tracking-tight mb-3">{t.court.transformTitle}</h2>
+          <p className="text-white/45 text-sm mb-8">{t.court.transformHint}</p>
           <AnimateIn>
             <BeforeAfterSlider
               before="/images/journey/before/abandoned-court.jpg"
@@ -103,8 +89,8 @@ export default function Court() {
       {/* ── Court Photos ── */}
       <section className="py-12 sm:py-16 lg:py-20">
         <div className="container mx-auto px-6 lg:px-8">
-          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Gallery</p>
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">The Facility</h2>
+          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.court.galleryEyebrow}</p>
+          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">{t.court.galleryTitle}</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[
               { src: "/images/journey/after/court-painting.jpg",    alt: "Court renovation, painting in progress" },
@@ -125,8 +111,8 @@ export default function Court() {
       {/* ── Features ── */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#0d0d0d]">
         <div className="container mx-auto px-6 lg:px-8">
-          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Facilities</p>
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">Court Features</h2>
+          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.court.facilitiesEyebrow}</p>
+          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">{t.court.facilitiesTitle}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {features.map(({ icon: Icon, title, text }, i) => (
               <AnimateIn key={title} delay={i * 70}>
@@ -146,25 +132,24 @@ export default function Court() {
       {/* ── Location ── */}
       <section className="py-12 sm:py-16 lg:py-20">
         <div className="container mx-auto px-6 lg:px-8">
-          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Find Us</p>
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">Location</h2>
+          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.court.findEyebrow}</p>
+          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">{t.court.locationTitle}</h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="bg-[#111] border border-white/8 rounded-2xl p-8">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 bg-[#ff6b35]/10 rounded-xl flex items-center justify-center">
                   <MapPin className="w-5 h-5 text-[#ff6b35]" />
                 </div>
-                <h3 className="text-white font-black uppercase tracking-tight">Address</h3>
+                <h3 className="text-white font-black uppercase tracking-tight">{t.court.addressTitle}</h3>
               </div>
-              <p className="text-white text-lg font-semibold mb-1">Libya Quarters, Madina</p>
-              <p className="text-white/50 mb-6">Accra, Ghana</p>
+              <p className="text-white text-lg font-semibold mb-1">{t.court.addressLine1}</p>
+              <p className="text-white/50 mb-6">{t.court.addressLine2}</p>
               <p className="text-white/50 text-sm leading-relaxed">
-                Located in the heart of Libya Quarters, easily accessible to the Madina community
-                and surrounding areas.
+                {t.court.addressDesc}
               </p>
               <div className="mt-6 pt-6 border-t border-white/8 flex items-center gap-3">
                 <Clock className="w-4 h-4 text-[#ff6b35]" />
-                <p className="text-white/50 text-sm">Open throughout the week. Book ahead for organised sessions.</p>
+                <p className="text-white/50 text-sm">{t.court.hours}</p>
               </div>
             </div>
             <div className="rounded-2xl overflow-hidden border border-white/8" style={{ minHeight: 280 }}>
@@ -186,8 +171,8 @@ export default function Court() {
       {/* ── Rules ── */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#0d0d0d]">
         <div className="container mx-auto px-6 lg:px-8 max-w-3xl">
-          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Guidelines</p>
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">Court Rules</h2>
+          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.court.rulesEyebrow}</p>
+          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">{t.court.rulesTitle}</h2>
           <ul className="space-y-4">
             {rules.map((rule, i) => (
               <AnimateIn key={i} delay={i * 50}>
@@ -204,16 +189,16 @@ export default function Court() {
       {/* ── CTA ── */}
       <section className="border-t border-white/6 py-12 sm:py-16 lg:py-20">
         <div className="container mx-auto px-6 lg:px-8 text-center">
-          <h2 className="text-2xl font-black uppercase tracking-tight mb-4">Ready to play?</h2>
+          <h2 className="text-2xl font-black uppercase tracking-tight mb-4">{t.court.ctaTitle}</h2>
           <p className="text-white/45 max-w-md mx-auto mb-8 text-sm">
-            Book the court for your game, training session, or event. Walk-ins welcome for pick-up.
+            {t.court.ctaText}
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
             <Link href="/book" className="px-8 py-3 bg-[#ff6b35] text-white font-bold text-sm rounded-lg hover:bg-[#e55a2b] transition-colors uppercase tracking-wider">
-              Book the Court
+              {t.court.ctaBook}
             </Link>
             <Link href="/contact" className="px-8 py-3 bg-white/8 border border-white/15 text-white font-bold text-sm rounded-lg hover:bg-white/15 transition-colors uppercase tracking-wider">
-              Contact Us
+              {t.court.ctaContact}
             </Link>
           </div>
         </div>

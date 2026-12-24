@@ -15,6 +15,7 @@ import AnimateIn from "@/components/AnimateIn";
 import KidsEnrollForm from "@/components/forms/KidsEnrollForm";
 import { ShareSignup } from "@/components/forms/ShareSignup";
 import { KIDS_MAX_AGE, KIDS_MIN_AGE, KIDS_MONTHLY_FEE_GHS } from "@/lib/forms/policies";
+import { getMessages } from "@/lib/i18n/server";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://madinaball.vercel.app";
 
@@ -36,101 +37,22 @@ export const metadata: Metadata = {
   },
 };
 
-const SKILLS = [
-  {
-    icon: Footprints,
-    title: "Move well",
-    text: "Running, stopping, jumping and landing safely. Balance and coordination come first, the rest is built on them.",
-  },
-  {
-    icon: Repeat,
-    title: "Handle the ball",
-    text: "Dribbling with both hands, eyes up. Starting still, then walking, then running and changing direction.",
-  },
-  {
-    icon: HandHeart,
-    title: "Pass and catch",
-    text: "Chest and bounce passes, calling names, catching with soft hands. Learning that the team scores, not one player.",
-  },
-  {
-    icon: Target,
-    title: "Shoot with good form",
-    text: "Balance, elbow, follow-through. Close to the basket with the right-size ball, so every child scores early and often.",
-  },
-  {
-    icon: Users,
-    title: "Play the game",
-    text: "Small-sided games of 2 or 3 a side, so everyone touches the ball. Simple rules, taking turns, defending fairly.",
-  },
-  {
-    icon: Smile,
-    title: "Grow as a person",
-    text: "Listening, respect, trying again after a miss, encouraging teammates. Every session ends with one value to take home.",
-  },
-];
-
-const SESSION = [
-  ["10 min", "Warm-up games", "Tag, relays and movement games that wake the body up without feeling like drills."],
-  ["20 min", "Skill stations", "Small groups rotate through two or three stations on the skill of the week."],
-  ["20 min", "Play", "Small-sided games where kids use the new skill straight away."],
-  ["10 min", "Cool down and huddle", "Stretching, water, a shout-out for effort, and the value of the day."],
-];
-
-const STAGES = [
-  {
-    label: `Ages ${KIDS_MIN_AGE}–7`,
-    name: "Rookies",
-    text: "Fun first. Movement, balance and getting comfortable with the ball through games. Lots of praise, short instructions.",
-  },
-  {
-    label: "Ages 8–10",
-    name: "Juniors",
-    text: "Real fundamentals. Both-hand dribbling, passing on the move, proper shooting form and first rules of the game.",
-  },
-  {
-    label: `Ages 11–${KIDS_MAX_AGE}`,
-    name: "Seniors",
-    text: "Putting it together. Simple team play, positions, defence and friendly games against other groups.",
-  },
-];
-
-const PROMISES = [
-  "Trained coaches, and never one adult alone with a child",
-  "Small groups, roughly one coach for every 8 to 10 children",
-  "Water breaks every session, and shade on hot days",
-  "First aid on court, and a call to you if anything happens",
-  "Children only leave with you or an adult you named",
-  "No photos of your child unless you say yes",
-];
-
-const FAQ = [
-  {
-    q: "My child has never played. Is that okay?",
-    a: "Yes. Most of our youngest players start from zero. Groups are set by age and level, so nobody is left behind.",
-  },
-  {
-    q: "What should they bring?",
-    a: "Sports clothes, trainers or canvas shoes (no slippers), and a filled water bottle with their name on it. We provide the balls.",
-  },
-  {
-    q: "Is it only for boys?",
-    a: "No. Girls and boys train together at this age, and we actively welcome girls.",
-  },
-  {
-    q: "What does the fee cover?",
-    a: `GHS ${KIDS_MONTHLY_FEE_GHS} per child per month covers 2 or 3 coached sessions every week. It goes to coaches, balls, cones and court upkeep.`,
-  },
-  {
-    q: "What if it rains or a session is cancelled?",
-    a: "We message parents on WhatsApp as early as we can. Sessions we cancel are made up later in the month.",
-  },
-  {
-    q: "How do I see how my child is doing?",
-    a: "Coaches give parents a short progress update at the end of every month, and you are always welcome to watch.",
-  },
-];
+const SKILL_ICONS = [Footprints, Repeat, HandHeart, Target, Users, Smile];
 
 export default function KidsPage() {
+  const { t } = getMessages();
+  const fill = (s: string) =>
+    s
+      .replace("{min}", String(KIDS_MIN_AGE))
+      .replace("{max}", String(KIDS_MAX_AGE))
+      .replace("{fee}", String(KIDS_MONTHLY_FEE_GHS));
+
+  const SKILLS = t.kids.skills.map((s, i) => ({ icon: SKILL_ICONS[i], ...s }));
+  const SESSION = t.kids.session;
+  const STAGES = t.kids.stages.map((s) => ({ ...s, label: fill(s.label) }));
+  const PROMISES = t.kids.promises;
+  const FAQ = t.kids.faq.map((f) => ({ q: f.q, a: fill(f.a) }));
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#0c0b0a] text-white">
       {/* Hero */}
@@ -143,49 +65,42 @@ export default function KidsPage() {
         <div className="container relative z-10 mx-auto grid gap-10 px-6 py-16 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:px-8 lg:py-24">
           <AnimateIn from="left">
             <span className="pill mb-5 inline-flex border border-[#ff6b35]/40 bg-[#ff6b35]/15 text-[#ffb08f]">
-              Ages {KIDS_MIN_AGE} to {KIDS_MAX_AGE} · Enrolling now
+              {fill(t.kids.heroBadge)}
             </span>
             <h1 className="mb-5 font-black uppercase leading-none" style={{ fontSize: "clamp(2.8rem,8vw,5.5rem)", letterSpacing: "-0.04em" }}>
-              Madina
+              {t.kids.heroTitle1}
               <br />
-              <span className="text-[#ff6b35]">Minis</span>
+              <span className="text-[#ff6b35]">{t.kids.heroTitle2}</span>
             </h1>
             <p className="max-w-xl text-lg leading-relaxed text-white/65">
-              Coached basketball for children in Libya Quarters and Madina. Your child learns to move, dribble, pass and
-              shoot, and comes home a better teammate.
+              {t.kids.heroSubtitle}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#enrol"
                 className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#ff6b35] px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white hover:bg-[#e55a2b]"
               >
-                Enrol your child <ArrowRight className="h-4 w-4" />
+                {t.kids.ctaEnrol} <ArrowRight className="h-4 w-4" />
               </a>
               <a
                 href="#learn"
                 className="btn-press inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white/80 hover:bg-white/5"
               >
-                What they learn
+                {t.kids.ctaLearn}
               </a>
             </div>
           </AnimateIn>
 
           <AnimateIn from="right">
             <div className="rounded-3xl border border-white/10 bg-[#111]/90 p-6 shadow-2xl backdrop-blur sm:p-8">
-              <p className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-white/40">The plan</p>
+              <p className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-white/40">{t.kids.planLabel}</p>
               <p className="mt-3 text-5xl font-black tracking-tight">
                 GHS {KIDS_MONTHLY_FEE_GHS}
-                <span className="text-lg font-semibold text-white/45"> / month</span>
+                <span className="text-lg font-semibold text-white/45">{t.kids.planPriceUnit}</span>
               </p>
-              <p className="mt-1 text-sm text-white/50">per child</p>
+              <p className="mt-1 text-sm text-white/50">{t.kids.planPer}</p>
               <ul className="mt-6 space-y-3 text-sm text-white/75">
-                {[
-                  "2 or 3 coached sessions every week",
-                  "About an hour each, after school or weekends",
-                  "Balls and equipment provided",
-                  "First session free, pay after",
-                  "Monthly progress update for parents",
-                ].map((item) => (
+                {t.kids.planItems.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6b35]" />
                     {item}
@@ -200,10 +115,10 @@ export default function KidsPage() {
       {/* What they learn */}
       <section id="learn" className="scroll-mt-20 py-14 sm:py-20">
         <div className="container mx-auto px-6 lg:px-8">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff6b35]">What your child learns</p>
-          <h2 className="mb-4 text-3xl font-black uppercase tracking-tight sm:text-4xl">Skills for the court, and off it</h2>
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff6b35]">{t.kids.learnEyebrow}</p>
+          <h2 className="mb-4 text-3xl font-black uppercase tracking-tight sm:text-4xl">{t.kids.learnTitle}</h2>
           <p className="mb-10 max-w-2xl leading-relaxed text-white/55">
-            Every month has a focus skill. Kids practise it in games, use it in play, and show parents what they learned.
+            {t.kids.learnSubtitle}
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SKILLS.map(({ icon: Icon, title, text }, index) => (
@@ -224,8 +139,8 @@ export default function KidsPage() {
       {/* Stages */}
       <section className="border-y border-white/6 bg-[#0d0d0d] py-14 sm:py-20">
         <div className="container mx-auto px-6 lg:px-8">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff6b35]">Grouped by age</p>
-          <h2 className="mb-10 text-3xl font-black uppercase tracking-tight sm:text-4xl">Three stages</h2>
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff6b35]">{t.kids.stagesEyebrow}</p>
+          <h2 className="mb-10 text-3xl font-black uppercase tracking-tight sm:text-4xl">{t.kids.stagesTitle}</h2>
           <div className="grid gap-4 md:grid-cols-3">
             {STAGES.map((stage, index) => (
               <AnimateIn key={stage.name} delay={index * 80}>
@@ -247,10 +162,10 @@ export default function KidsPage() {
       <section className="py-14 sm:py-20">
         <div className="container mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-2 lg:px-8">
           <AnimateIn from="left">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff6b35]">A typical session</p>
-            <h2 className="mb-6 text-3xl font-black uppercase tracking-tight sm:text-4xl">One hour, always moving</h2>
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff6b35]">{t.kids.sessionEyebrow}</p>
+            <h2 className="mb-6 text-3xl font-black uppercase tracking-tight sm:text-4xl">{t.kids.sessionTitle}</h2>
             <ol className="space-y-5">
-              {SESSION.map(([time, title, text]) => (
+              {SESSION.map(({ time, title, text }) => (
                 <li key={title} className="grid grid-cols-[72px_1fr] gap-4">
                   <span className="pt-0.5 text-sm font-black text-[#ff6b35]">{time}</span>
                   <div>
@@ -265,7 +180,7 @@ export default function KidsPage() {
             <div id="guardian-agreement" className="scroll-mt-24 rounded-2xl border border-white/8 bg-[#111] p-6 sm:p-8">
               <div className="mb-4 flex items-center gap-3">
                 <ShieldCheck className="h-6 w-6 text-[#ff6b35]" />
-                <h3 className="text-lg font-black uppercase tracking-tight">Our promise to parents</h3>
+                <h3 className="text-lg font-black uppercase tracking-tight">{t.kids.promiseTitle}</h3>
               </div>
               <ul className="space-y-3">
                 {PROMISES.map((item) => (
@@ -276,9 +191,7 @@ export default function KidsPage() {
                 ))}
               </ul>
               <p className="mt-5 text-xs leading-relaxed text-white/40">
-                By enrolling, you confirm you are the child&apos;s parent or guardian and agree to them taking part.
-                Basketball is a physical sport and small knocks happen. Coaches give basic first aid and call you or
-                your emergency contact straight away if anything more serious happens.
+                {t.kids.promiseNote}
               </p>
             </div>
           </AnimateIn>
@@ -290,10 +203,10 @@ export default function KidsPage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl space-y-5">
             <div className="text-center">
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff6b35]">For parents and guardians</p>
-              <h2 className="text-3xl font-black uppercase tracking-tight sm:text-4xl">Enrol your child</h2>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff6b35]">{t.kids.enrolEyebrow}</p>
+              <h2 className="text-3xl font-black uppercase tracking-tight sm:text-4xl">{t.kids.enrolTitle}</h2>
               <p className="mx-auto mt-3 max-w-lg text-white/55">
-                Fill this once for all your children. A coach will call you within two days to book the free first session.
+                {t.kids.enrolSubtitle}
               </p>
             </div>
             <AnimateIn>
@@ -303,8 +216,8 @@ export default function KidsPage() {
               <ShareSignup
                 path="/kids"
                 absoluteUrl={`${SITE_URL}/kids`}
-                label="Know another parent?"
-                heading="Share Madina Minis"
+                label={t.kids.shareLabel}
+                heading={t.kids.shareHeading}
                 title="Madina Minis — Kids Basketball Training"
                 text={`Kids basketball training at Madina Court (ages ${KIDS_MIN_AGE}–${KIDS_MAX_AGE}). 2 or 3 sessions a week, GHS ${KIDS_MONTHLY_FEE_GHS} a month. Enrol here:`}
               />
@@ -316,8 +229,8 @@ export default function KidsPage() {
       {/* FAQ */}
       <section className="py-14 sm:py-20">
         <div className="container mx-auto max-w-3xl px-6 lg:px-8">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff6b35]">Questions</p>
-          <h2 className="mb-8 text-3xl font-black uppercase tracking-tight">Parents ask</h2>
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#ff6b35]">{t.kids.faqEyebrow}</p>
+          <h2 className="mb-8 text-3xl font-black uppercase tracking-tight">{t.kids.faqTitle}</h2>
           <div className="divide-y divide-white/8 rounded-2xl border border-white/8 bg-[#111]">
             {FAQ.map(({ q, a }) => (
               <details key={q} className="group px-5 py-4 sm:px-6">
@@ -330,13 +243,13 @@ export default function KidsPage() {
             ))}
           </div>
           <p className="mt-8 text-sm text-white/45">
-            Another question?{" "}
+            {t.kids.faqMorePrefix}
             <a href="https://wa.me/233559602056" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#ff6b35] hover:underline">
-              WhatsApp us
-            </a>{" "}
-            or{" "}
+              {t.kids.faqWhatsapp}
+            </a>
+            {t.kids.faqOr}
             <Link href="/contact" className="font-semibold text-[#ff6b35] hover:underline">
-              send a message
+              {t.kids.faqSend}
             </Link>
             .
           </p>

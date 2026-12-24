@@ -2,8 +2,10 @@ import { Target, Heart, Users, Shield, ArrowRight, Eye, Home, Unlock } from "luc
 import Link from "next/link";
 import Image from "next/image";
 import AnimateIn from "@/components/AnimateIn";
+import { getMessages } from "@/lib/i18n/server";
 
 export default function About() {
+  const { t } = getMessages();
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
 
@@ -25,24 +27,24 @@ export default function About() {
           {/* Floating stat */}
           <div className="absolute bottom-8 right-8 bg-black/60 border border-white/15 backdrop-blur-sm rounded-xl px-4 py-3 text-right">
             <div className="text-[#ff6b35] font-black text-xl">150+</div>
-            <div className="text-white/50 text-[0.6rem] uppercase tracking-widest font-bold">Players Registered</div>
+            <div className="text-white/50 text-[0.6rem] uppercase tracking-widest font-bold">{t.about.statPlayers}</div>
           </div>
         </div>
 
         <div className="container mx-auto px-6 lg:px-8 py-16 lg:py-24 relative z-10">
           <div className="max-w-xl">
             <span className="pill bg-[#ff6b35]/15 text-[#ff6b35] border border-[#ff6b35]/30 mb-5 inline-flex">
-              About Us
+              {t.about.eyebrow}
             </span>
             <h1
               className="font-black uppercase leading-none mb-5"
               style={{ fontSize: "clamp(2.8rem,8vw,6rem)", letterSpacing: "-0.04em" }}
             >
-              MORE THAN<br />
-              <span className="text-[#ff6b35]">A COURT</span>
+              {t.about.heroTitle1}<br />
+              <span className="text-[#ff6b35]">{t.about.heroTitle2}</span>
             </h1>
             <p className="text-white/55 max-w-xl text-base leading-relaxed">
-              A community basketball hub rooted in Libya Quarters, Madina.
+              {t.about.heroSubtitle}
             </p>
           </div>
         </div>
@@ -53,30 +55,20 @@ export default function About() {
         <div className="container mx-auto px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center max-w-6xl mx-auto">
             <AnimateIn from="left">
-              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">What We Do</p>
+              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.about.whatEyebrow}</p>
               <h2 className="text-3xl font-black uppercase tracking-tight mb-6 orange-rule">
-                Community on the hardwood
+                {t.about.whatTitle}
               </h2>
               <div className="space-y-4 text-white/60 leading-relaxed">
-                <p>
-                  Madina Basketball is a court, a programme, and a community. Players of all ages and
-                  skill levels come together for daily pick-up games, structured training sessions,
-                  competitive tournaments, and events that bring the neighbourhood out.
-                </p>
-                <p>
-                  Home to Zurak Basketball and Madina Old Gees, the court is the foundation for youth
-                  development, competitive play, and everything in between. Training is active and growing
-                  every week.
-                </p>
-                <p>
-                  Madina Basketball continues to expand this work. Every commitment made has been fulfilled.
-                </p>
+                <p>{t.about.whatP1}</p>
+                <p>{t.about.whatP2}</p>
+                <p>{t.about.whatP3}</p>
               </div>
               <Link
                 href="/journey"
                 className="inline-flex items-center gap-2 mt-8 text-[#ff6b35] font-bold text-sm uppercase tracking-wider hover:gap-3 transition-all"
               >
-                Read the full story <ArrowRight className="w-4 h-4" />
+                {t.about.whatCta} <ArrowRight className="w-4 h-4" />
               </Link>
             </AnimateIn>
             <AnimateIn from="right">
@@ -89,7 +81,7 @@ export default function About() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/60 to-transparent" />
                 <div className="absolute bottom-4 left-4 pill bg-[#ff6b35] text-white text-[0.6rem]">
-                  Libya Quarters, Accra
+                  {t.about.whatImageTag}
                 </div>
               </div>
             </AnimateIn>
@@ -110,24 +102,20 @@ export default function About() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
               <div className="absolute bottom-4 left-4 pill bg-black/60 text-white/70 border border-white/15 text-[0.6rem] backdrop-blur-sm">
-                Before, 2024
+                {t.about.beforeTag}
               </div>
             </AnimateIn>
             <AnimateIn from="right" className="order-1 lg:order-2">
-              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Origin</p>
+              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.about.originEyebrow}</p>
               <h2 className="text-3xl font-black uppercase tracking-tight mb-6 orange-rule">
-                How it started
+                {t.about.originTitle}
               </h2>
               <div className="space-y-4 text-white/60 leading-relaxed">
                 <p>
-                  Madina has always had a basketball community. What it lacked was infrastructure.
-                  When <strong className="text-white">Shafic and Adam</strong> saw the state of the Libya
-                  Quarters court, they mobilised the community to fix it.
+                  {t.about.originP1a}<strong className="text-white">{t.about.originNames}</strong>{t.about.originP1b}
                 </p>
                 <p>
-                  Through transparent fundraising, <strong className="text-white">GHS 44,750 from 18 donors</strong>,
-                  professional planning, and community oversight, the court was renovated and officially
-                  launched in June 2025.
+                  {t.about.originP2a}<strong className="text-white">{t.about.originFigure}</strong>{t.about.originP2b}
                 </p>
               </div>
             </AnimateIn>
@@ -140,28 +128,16 @@ export default function About() {
         <div className="container mx-auto px-6 lg:px-8 max-w-5xl">
           <AnimateIn>
             <div className="text-center mb-14">
-              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Impact</p>
-              <h2 className="text-3xl font-black uppercase tracking-tight">Why Basketball Matters</h2>
+              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.about.impactEyebrow}</p>
+              <h2 className="text-3xl font-black uppercase tracking-tight">{t.about.impactTitle}</h2>
             </div>
           </AnimateIn>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              {
-                icon: Users, label: "Youth Development",
-                text: "Basketball sharpens discipline, teamwork, and resilience. It gives young players a competitive arena to grow in.",
-              },
-              {
-                icon: Heart, label: "Open to All",
-                text: "The court is for everyone: girls, boys, beginners, veterans. No barriers, no tryouts.",
-              },
-              {
-                icon: Target, label: "Togetherness",
-                text: "The court draws people out. Neighbours meet, rivals become teammates, and the community gets stronger.",
-              },
-              {
-                icon: Shield, label: "Structured Play",
-                text: "A maintained, well-run court gives youth a structured environment to develop on and off the court.",
-              },
+              { icon: Users,  label: t.about.impact1Label, text: t.about.impact1Text },
+              { icon: Heart,  label: t.about.impact2Label, text: t.about.impact2Text },
+              { icon: Target, label: t.about.impact3Label, text: t.about.impact3Text },
+              { icon: Shield, label: t.about.impact4Label, text: t.about.impact4Text },
             ].map(({ icon: Icon, label, text }, i) => (
               <AnimateIn key={label} delay={i * 80}>
                 <div className="bg-[#111] border border-white/8 rounded-2xl p-6 hover:border-[#ff6b35]/30 transition-colors h-full">
@@ -182,15 +158,15 @@ export default function About() {
         <div className="container mx-auto px-6 lg:px-8 max-w-4xl">
           <AnimateIn>
             <div className="text-center mb-14">
-              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Foundation</p>
-              <h2 className="text-3xl font-black uppercase tracking-tight">Our Values</h2>
+              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.about.valuesEyebrow}</p>
+              <h2 className="text-3xl font-black uppercase tracking-tight">{t.about.valuesTitle}</h2>
             </div>
           </AnimateIn>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {[
-              { icon: Eye,    title: "Transparency", text: "Every step, every decision, every cedi is documented and shared. Trust is built through openness." },
-              { icon: Home,   title: "Ownership",    text: "This is the community's court. Built, maintained, and enjoyed by the people of Madina." },
-              { icon: Unlock, title: "Access",       text: "No barriers, no exclusions. The court is open to all." },
+              { icon: Eye,    title: t.about.value1Title, text: t.about.value1Text },
+              { icon: Home,   title: t.about.value2Title, text: t.about.value2Text },
+              { icon: Unlock, title: t.about.value3Title, text: t.about.value3Text },
             ].map(({ icon: Icon, title, text }, i) => (
               <AnimateIn key={title} delay={i * 100}>
                 <div className="text-center bg-[#111] border border-white/8 rounded-2xl p-8 hover:border-[#ff6b35]/25 transition-colors h-full">
