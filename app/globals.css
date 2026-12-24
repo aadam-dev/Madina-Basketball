@@ -178,6 +178,28 @@ h5, h6 { font-weight: 600; }
   transform-origin: top center;
 }
 
+/* ─── Motion chrome: Framer hero scroll-cue + custom cursor ───────────────────── */
+@keyframes scrollCue {
+  0%   { transform: scaleY(0); transform-origin: top;    opacity: 0; }
+  40%  { transform: scaleY(1); transform-origin: top;    opacity: 1; }
+  60%  { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+.animate-scroll-cue { animation: scrollCue 2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+/* Hide the native pointer only when the custom cursor is active (desktop pointer). */
+html.has-custom-cursor,
+html.has-custom-cursor a,
+html.has-custom-cursor button,
+html.has-custom-cursor [data-cursor] { cursor: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scroll-cue,
+  .animate-marquee,
+  .animate-pulse-slow,
+  .animate-node-glow { animation: none !important; }
+}
+
 /* ─── Form court vibe ──────────────────────────────────────────────────────── */
 @keyframes ballBounce {
   0%, 100% { transform: translateY(0) scale(1); }

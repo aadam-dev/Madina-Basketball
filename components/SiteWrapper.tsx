@@ -19,6 +19,9 @@ import Footer from "@/components/Footer";
 import OfflineIndicator from "@/components/OfflineIndicator";
 import FloatingActions from "@/components/FloatingActions";
 import VisitBeacon from "@/components/VisitBeacon";
+import SmoothScroll from "@/components/motion/SmoothScroll";
+import ScrollProgress from "@/components/motion/ScrollProgress";
+import CustomCursor from "@/components/motion/CustomCursor";
 import { useOfflineSync } from "@/lib/hooks/useGameAutoSave";
 
 export default function SiteWrapper({ children }: { children: React.ReactNode }) {
@@ -38,13 +41,19 @@ export default function SiteWrapper({ children }: { children: React.ReactNode })
     );
   }
 
-  // Public routes - wrap with Header and Footer
+  // Public routes - wrap with Header and Footer, plus the motion chrome.
+  // SmoothScroll (Lenis) must wrap everything that scrolls so useLenis() in
+  // FloatingActions resolves; it no-ops under prefers-reduced-motion.
   return (
     <>
-      <Header />
-      <main className="min-h-screen">{children}</main>
-      <Footer />
-      <FloatingActions />
+      <ScrollProgress />
+      <CustomCursor />
+      <SmoothScroll>
+        <Header />
+        <main className="min-h-screen">{children}</main>
+        <Footer />
+        <FloatingActions />
+      </SmoothScroll>
       <OfflineIndicator />
       <Suspense fallback={null}>
         <VisitBeacon />

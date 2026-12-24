@@ -176,12 +176,15 @@ export default function Footer() {
             <Link href="/privacy" className="hover:text-white/50 transition-colors">Privacy</Link>
             <Link href="/terms"   className="hover:text-white/50 transition-colors">Terms</Link>
             <span>
-              Site by{" "}
+              by{" "}
               <a
-                href="mailto:aadamsays@gmail.com"
-                className="text-[#ff6b35]/60 hover:text-[#ff6b35] transition-colors font-semibold"
+                href="https://aadambuilds.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor
+                className="text-[#ff6b35]/70 hover:text-[#ff6b35] transition-colors font-semibold underline-offset-4 hover:underline"
               >
-                Adam
+                aadam
               </a>
             </span>
           </div>
