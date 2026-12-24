@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { sendFormTelegramAlert } from "@/lib/telegram";
 
 const ALERT_TIMEOUT_MS = 4000;
 
@@ -70,6 +71,16 @@ async function sendEmail(title: string, message: string) {
   await record("email", "sent", title);
 }
 
+async function sendTelegram(alert: Alert) {
+  const result = await sendFormTelegramAlert(alert);
+  if (result.skipped) {
+    await record("telegram", "skipped", result.reason || "Telegram is not configured");
+    return;
+  }
+  if (!result.ok) throw new Error("Telegram send failed");
+  await record("telegram", "sent", alert.title);
+}
+
 export async function notifyAdmins(alert: Alert) {
   const { error } = await supabaseAdmin.from("admin_notifications").insert({
     type: alert.type,
@@ -85,6 +96,10 @@ export async function notifyAdmins(alert: Alert) {
   }
 
   const jobs = [
+    sendTelegram(alert).catch(async (error: unknown) => {
+      const message = error instanceof Error ? error.message : "Telegram alert failed";
+      await record("telegram", "failed", alert.title, message);
+    }),
     sendWhatsApp(alert.message).catch(async (error: unknown) => {
       const message = error instanceof Error ? error.message : "WhatsApp alert failed";
       await record("whatsapp", "failed", alert.title, message);

@@ -255,12 +255,16 @@ export default function KidsEnrollForm() {
                       >
                         <TextInput tone={tone} id={`child_${index}_dob`} type="date" value={child.child_dob} onChange={(event) => setChild(index, "child_dob", event.target.value)} />
                       </Field>
-                      <Field tone={tone} label="Boy or girl" htmlFor={`child_${index}_gender`}>
-                        <SelectInput tone={tone} id={`child_${index}_gender`} value={child.child_gender} onChange={(event) => setChild(index, "child_gender", event.target.value)}>
-                          <option value="">Prefer not to say</option>
-                          <option value="male">Boy</option>
-                          <option value="female">Girl</option>
-                        </SelectInput>
+                      <Field tone={tone} label="Gender" required error={errors[`child_${index}_gender`]}>
+                        <SegmentedChoice
+                          tone={tone}
+                          value={child.child_gender}
+                          onChange={(value) => setChild(index, "child_gender", value)}
+                          options={[
+                            { value: "male", label: "Male" },
+                            { value: "female", label: "Female" },
+                          ]}
+                        />
                       </Field>
                     </div>
                     <Field tone={tone} label="School" htmlFor={`child_${index}_school`} hint="Helps us group classmates and plan around school times.">

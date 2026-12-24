@@ -27,7 +27,8 @@ export async function POST(request: NextRequest) {
     alert: (data, id) => {
       const count = data.children.length;
       return {
-        type: "kids" as const,
+        // admin_notifications has a CHECK on type; "registration" is an allowed value.
+        type: "registration" as const,
         title: "New kids training enrolment",
         message: `${data.guardian_name} enrolled ${count} child${count > 1 ? "ren" : ""} for ${data.sessions_per_week} sessions a week. Open the admin portal.`,
         link: `/admin/kids/${id}`,

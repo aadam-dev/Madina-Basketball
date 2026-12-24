@@ -59,7 +59,6 @@ const POSITION_LABELS: Record<(typeof PLAYING_POSITIONS)[number], string> = {
 const GENDER_LABELS: Record<(typeof GENDERS)[number], string> = {
   male: "Male",
   female: "Female",
-  prefer_not_to_say: "Prefer not to say",
 };
 
 const emptyConsents: Partial<Record<ConsentKey, boolean>> = {
@@ -307,14 +306,14 @@ export default function RegisterForm() {
                   }}
                 />
               </Field>
-              <Field tone={tone} label="Gender" error={errors.gender}>
+              <Field tone={tone} label="Gender" required error={errors.gender}>
                 <SegmentedChoice
                   tone={tone}
                   value={form.gender}
                   onChange={(value) => set("gender", value)}
                   options={GENDERS.map((gender) => ({
                     value: gender,
-                    label: gender === "prefer_not_to_say" ? "Skip" : GENDER_LABELS[gender],
+                    label: GENDER_LABELS[gender],
                   }))}
                 />
               </Field>

@@ -102,7 +102,7 @@ export const registerSchema = z
       .refine((value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value), "Enter a valid date of birth.")
       .transform((value) => (value === "" ? null : value)),
     under_18: z.boolean().optional().default(false),
-    gender: z.union([z.enum(GENDERS), z.literal("")]).transform((value) => (value === "" ? null : value)),
+    gender: z.enum(GENDERS, { errorMap: () => ({ message: "Choose male or female." }) }),
     phone: phoneField,
     email: emailField,
     area: z.enum(AREAS, { errorMap: () => ({ message: "Choose an area." }) }),
@@ -366,8 +366,15 @@ export const supportSchema = z
 
 const kidChild = z.object({
   child_name: requiredText("Child's name"),
-  child_dob: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter the child's date of birth."),
-  child_gender: z.union([z.enum(GENDERS), z.literal("")]).transform((value) => (value === "" ? null : value)),
+  child_dob: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter the child's date of birth.")
+    .refine((value) => {
+      const age = ageFromDob(value);
+      return age !== null && age >= KIDS_MIN_AGE && age <= KIDS_MAX_AGE;
+    }, `Madina Minis is for ages ${KIDS_MIN_AGE} to ${KIDS_MAX_AGE}.`),
+  child_gender: z.enum(GENDERS, { errorMap: () => ({ message: "Choose male or female." }) }),
   school: optionalText(160),
   experience: z.enum(KIDS_EXPERIENCE, { errorMap: () => ({ message: "Choose how much they have played." }) }),
   medical_notes: optionalText(500),
@@ -411,16 +418,6 @@ export const kidsEnrollmentSchema = z
     ]),
   })
   .superRefine((value, ctx) => {
-    value.children.forEach((child, index) => {
-      const age = ageFromDob(child.child_dob);
-      if (age === null || age < KIDS_MIN_AGE || age > KIDS_MAX_AGE) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: [`child_${index}_dob`],
-          message: `Madina Minis is for ages ${KIDS_MIN_AGE} to ${KIDS_MAX_AGE}.`,
-        });
-      }
-    });
     if ((value.area === "Other" || value.area === "Nearby community") && !value.area_other) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["area_other"], message: "Tell us the area." });
     }

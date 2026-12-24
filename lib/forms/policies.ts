@@ -1,7 +1,7 @@
 export const POLICY_VERSION = "2026-10";
 
 export const AREAS = ["Libya Quarters", "Madina", "Nearby community", "Other"] as const;
-export const GENDERS = ["male", "female", "prefer_not_to_say"] as const;
+export const GENDERS = ["male", "female"] as const;
 export const SKILL_LEVELS = ["beginner", "intermediate", "advanced"] as const;
 export const INTERESTS = ["pickup", "training", "competitive", "girls_women"] as const;
 export const HEARD_FROM = ["friend", "social", "event", "school", "other"] as const;
