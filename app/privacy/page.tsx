@@ -72,7 +72,7 @@ export default function PrivacyPolicy() {
                 <li>Approximate country or city when our host provides it</li>
               </ul>
               <p className="mt-4 text-gray-700">
-                These page visits are stored in our own database for the court team. We do not sell them, and we do not send them to Google Analytics. Admin pages are not counted.
+                These page visits are stored in our own database for the court team, who also get a private alert on Telegram with these details. We do not sell them, and we do not send them to Google Analytics. Admin pages are not counted.
               </p>
             </div>
 

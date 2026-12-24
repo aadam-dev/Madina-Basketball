@@ -13,11 +13,15 @@
  * The token is never printed or passed as a command-line argument.
  */
 
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
+
+// Node gives each address only 250 ms by default, which slow connections miss.
+setDefaultAutoSelectFamilyAttemptTimeout(5_000);
 
 const ENV_FILE = ".env.local";
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://madinabball.vercel.app").replace(/\/$/, "");
@@ -34,46 +38,87 @@ const COMMANDS = [
   { command: "help", description: "Show what this bot can do" },
 ];
 
-async function api(token, method, body = {}) {
+async function api(token, method, body = {}, { retry = true } = {}) {
   let data;
-  try {
-    const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    data = await response.json();
-  } catch {
-    // Do not surface the raw error: it can contain the URL, which holds the token.
-    throw new Error("Could not reach Telegram. Check your internet connection and try again.");
+  const attempts = retry ? 5 : 1;
+  for (let attempt = 1; !data; attempt += 1) {
+    try {
+      const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(35_000),
+      });
+      data = await response.json();
+    } catch (error) {
+      // Only the error code is shown: the full error can contain the URL, which holds the token.
+      const code = error.cause?.code || error.name;
+      if (attempt >= attempts) throw new Error(`Could not reach Telegram (${code}). Check your internet connection and try again.`);
+      console.log(`Connection problem (${code}). Trying again...`);
+      await new Promise((resolve) => setTimeout(resolve, attempt * 2_000));
+    }
   }
   if (!data.ok) throw new Error(`Telegram ${method}: ${data.description || "failed"}`);
   return data.result;
 }
 
-function ask(question, { hidden = false } = {}) {
+function ask(question) {
   return new Promise((resolve) => {
-    process.stdout.write(question);
-    const output = hidden ? new Writable({ write: (_chunk, _encoding, done) => done() }) : process.stdout;
-    const rl = createInterface({ input: process.stdin, output, terminal: hidden });
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
     let answered = false;
-    rl.on("SIGINT", () => {
-      process.stdout.write("\nCancelled.\n");
-      process.exit(130);
-    });
     rl.on("close", () => {
       if (!answered) {
         process.stdout.write("\nCancelled.\n");
         process.exit(130);
       }
     });
-    rl.question("", (answer) => {
+    rl.question(question, (answer) => {
       answered = true;
       rl.close();
-      if (hidden) process.stdout.write("\n");
       resolve(answer.trim());
     });
   });
+}
+
+/** Reads hidden lines until one holds a token, so BotFather's whole message can be pasted. */
+function askToken() {
+  return new Promise((resolve) => {
+    process.stdout.write("Paste the token from BotFather (it stays hidden), then press Enter: ");
+    const output = new Writable({ write: (_chunk, _encoding, done) => done() });
+    const rl = createInterface({ input: process.stdin, output, terminal: true });
+    let token = "";
+    rl.on("line", (line) => {
+      if (token) return;
+      token = line.match(/\d{6,}:[\w-]{30,}/)?.[0] || "";
+      if (token) rl.close();
+      else process.stdout.write("\nNo token in that line yet. Paste it, then press Enter: ");
+    });
+    rl.on("SIGINT", () => rl.close());
+    rl.on("close", () => {
+      process.stdout.write("\n");
+      if (token) return resolve(token);
+      process.stdout.write("Cancelled.\n");
+      process.exit(130);
+    });
+  });
+}
+
+/** Hides and ignores typing while `work` runs, so a second paste is not shown or sent to the shell. */
+async function ignoringInput(work) {
+  const stdin = process.stdin;
+  const onData = (chunk) => {
+    if (chunk.includes(3)) process.exit(130); // Ctrl-C
+  };
+  stdin.setRawMode(true);
+  stdin.on("data", onData);
+  stdin.resume();
+  try {
+    return await work();
+  } finally {
+    stdin.off("data", onData);
+    stdin.pause();
+    stdin.setRawMode(false);
+  }
 }
 
 async function madinaBot(token) {
@@ -135,9 +180,22 @@ async function setup() {
   if (!process.stdin.isTTY) throw new Error("Run this in a terminal so the token can be typed privately.");
   if (!existsSync("package.json")) throw new Error("Run this from the project folder.");
 
-  const token = await ask("Paste the token from BotFather (it stays hidden), then press Enter: ", { hidden: true });
-  if (!/^\d+:[\w-]{30,}$/.test(token)) throw new Error("That does not look like a bot token. Copy the whole line from BotFather.");
-  const bot = await madinaBot(token);
+  let token;
+  let bot;
+  while (!bot) {
+    token = await askToken();
+    console.log("Token received. Connecting to Telegram...");
+    try {
+      bot = await ignoringInput(() => madinaBot(token));
+    } catch (error) {
+      if (!/Unauthorized|Not Found|Scout/.test(error.message)) throw error;
+      console.log(
+        /Scout/.test(error.message)
+          ? error.message
+          : "Telegram rejected that token. It was replaced or not fully copied. Get the current one: BotFather > /mybots > your bot > API Token."
+      );
+    }
+  }
   console.log(`Connected to @${bot.username}`);
 
   await api(token, "deleteWebhook");
@@ -175,7 +233,7 @@ async function sendTest(token, chatIds) {
       chat_id,
       text: "<b>Madina Court is connected</b>\nNew sign-ups, bookings and messages will show up here.",
       parse_mode: "HTML",
-    });
+    }, { retry: false });
   }
   console.log("Test message sent. Check Telegram.");
 }

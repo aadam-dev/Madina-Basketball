@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clientIp, rateLimit } from "@/lib/forms/rate-limit";
-import { sendVisitTelegramAlert, shouldTelegramVisit } from "@/lib/telegram";
+import { getSession } from "@/lib/auth";
+import { sendVisitTelegramAlert } from "@/lib/telegram";
+import { countryName, decodeHeader, describeSource, isBot, languageName } from "@/lib/visits/describe";
+import { visitHistory } from "@/lib/visits/history";
 import { parseUserAgent } from "@/lib/visits/parse-ua";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
@@ -39,7 +42,7 @@ export async function POST(request: NextRequest) {
   const parsed = parseUserAgent(userAgent);
   const ipValue = ip === "unknown" ? null : ip.slice(0, 80);
   const country = request.headers.get("x-vercel-ip-country")?.slice(0, 8) || null;
-  const city = request.headers.get("x-vercel-ip-city")?.slice(0, 80) || null;
+  const city = decodeHeader(request.headers.get("x-vercel-ip-city"));
 
   const { error } = await supabaseAdmin.from("site_visits").insert({
     path,
@@ -60,24 +63,29 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  // Live Telegram only for key pages, and at most once per IP+path / 30 min.
-  if (
-    shouldTelegramVisit(path) &&
-    rateLimit(`telegram-visit:${ip}:${path.split("?")[0]}`, 1, 30 * 60_000)
-  ) {
-    // Awaited: a serverless function can stop as soon as it has responded.
-    await sendVisitTelegramAlert({
-      path: path.split("?")[0] || path,
-      ip: ipValue,
-      device: parsed.device,
-      browser: parsed.browser,
-      os: parsed.os,
-      country,
-      city,
-      referrer,
-    }).catch((err: unknown) => {
+  // Only real visitors to the live site: no bots, no signed-in admins, no local development.
+  // The shared cap stops a flood of requests from flooding the chat.
+  if (process.env.VERCEL_ENV === "production" && !isBot(userAgent)) {
+    try {
+      const [session, history] = await Promise.all([getSession(), visitHistory(ipValue, userAgent, path)]);
+      if (!session && !history.repeat && rateLimit("telegram-visits", 20, 60_000)) {
+        await sendVisitTelegramAlert({
+          pages: history.pages,
+          source: describeSource(path, referrer, userAgent, request.headers.get("host")),
+          ip: ipValue,
+          city,
+          country: countryName(country),
+          device: parsed.device,
+          os: parsed.os,
+          browser: parsed.browser,
+          screen,
+          language: languageName(language),
+          lastSeen: history.lastSeen,
+        });
+      }
+    } catch (err) {
       console.error("telegram visit alert failed", err instanceof Error ? err.message : err);
-    });
+    }
   }
 
   return NextResponse.json({ ok: true });

@@ -90,6 +90,8 @@ export async function sendTelegramMessage(
     chatId?: string | number;
     parseMode?: "HTML" | "MarkdownV2";
     disablePreview?: boolean;
+    /** Deliver without a sound. */
+    silent?: boolean;
   }
 ): Promise<TelegramSendResult> {
   const botToken = token();
@@ -107,6 +109,7 @@ export async function sendTelegramMessage(
       text,
       parse_mode: options?.parseMode ?? "HTML",
       disable_web_page_preview: options?.disablePreview ?? true,
+      disable_notification: options?.silent ?? false,
     });
     lastId = result.message_id;
   }
