@@ -11,6 +11,7 @@ import AnimateIn from "@/components/AnimateIn";
 import CountUp from "@/components/CountUp";
 import Hero from "@/components/home/Hero";
 import Marquee from "@/components/motion/Marquee";
+import { getMessages } from "@/lib/i18n/server";
 
 /* ─── Data fetchers ───────────────────────────────────────────────── */
 
@@ -94,6 +95,7 @@ export default async function Home() {
   const [announcements, featuredEvent, upcomingEvents] = await Promise.all([
     getAnnouncements(), getFeaturedEvent(), getUpcomingEvents(),
   ]);
+  const { t } = getMessages();
 
   return (
     <div className="min-h-screen">
@@ -128,9 +130,9 @@ export default async function Home() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-3 divide-x divide-white/10">
             {[
-              { prefix: "",  to: 150, suffix: "+",    label: "Active Players",   sub: "and growing" },
-              { prefix: "₵", to: 44.7, suffix: "K",  label: "Community Raised", sub: "100% transparent", decimals: 1 },
-              { prefix: "",  to: 12, suffix: "+",     label: "Events Hosted",    sub: "since June 2025" },
+              { prefix: "",  to: 150, suffix: "+",    label: t.home.statsPlayers, sub: t.home.statsPlayersSub },
+              { prefix: "₵", to: 44.7, suffix: "K",  label: t.home.statsRaised,  sub: t.home.statsRaisedSub, decimals: 1 },
+              { prefix: "",  to: 12, suffix: "+",     label: t.home.statsEvents,  sub: t.home.statsEventsSub },
             ].map(({ prefix, to, suffix, label, sub, decimals }) => (
               <div key={label} className="py-6 lg:py-10 px-2 sm:px-4 text-center group cursor-default">
                 <div
@@ -155,14 +157,14 @@ export default async function Home() {
             className="group flex flex-col gap-5 rounded-2xl border border-[#ff6b35]/30 bg-gradient-to-r from-[#ff6b35]/15 via-[#ff6b35]/5 to-transparent p-6 transition-colors hover:border-[#ff6b35]/60 sm:flex-row sm:items-center sm:justify-between sm:p-8"
           >
             <div>
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#ff6b35]">New · Ages 5 to 12</p>
-              <h2 className="mt-2 text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">Madina Minis kids training</h2>
+              <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#ff6b35]">{t.home.kidsBadge}</p>
+              <h2 className="mt-2 text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">{t.home.kidsTitle}</h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">
-                2 or 3 coached sessions a week for GHS 200 a month. First session free. Parents enrol online in three minutes.
+                {t.home.kidsDesc}
               </p>
             </div>
             <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-[#ff6b35] px-5 py-3 text-sm font-bold uppercase tracking-wider text-white transition group-hover:bg-[#e55a2b] sm:self-center">
-              Enrol your child <ArrowRight className="h-4 w-4" />
+              {t.home.kidsCta} <ArrowRight className="h-4 w-4" />
             </span>
           </Link>
         </div>
@@ -170,7 +172,7 @@ export default async function Home() {
 
       {/* ══ BRAND TICKER ═════════════════════════════════════════════ */}
       <Marquee
-        items={["Pick-Up Games", "Training Sessions", "Tournament Nights", "Zurak Basketball", "Madina Old Gees", "Community-Built"]}
+        items={[t.home.tickerPickup, t.home.tickerTraining, t.home.tickerTournament, "Zurak Basketball", "Madina Old Gees", t.home.tickerCommunity]}
         speed={30}
       />
 
@@ -181,14 +183,14 @@ export default async function Home() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
-              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-2">On the Court</p>
-              <h2 className="text-4xl sm:text-5xl font-black text-white uppercase">Highlights Reel</h2>
+              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-2">{t.home.highlightsEyebrow}</p>
+              <h2 className="text-4xl sm:text-5xl font-black text-white uppercase">{t.home.highlightsTitle}</h2>
             </div>
             <Link
               href="/media"
               className="inline-flex items-center gap-2 text-white/45 hover:text-[#ff6b35] text-sm font-bold uppercase tracking-wider transition-colors"
             >
-              Full Gallery <ArrowRight className="w-4 h-4" />
+              {t.home.highlightsGallery} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
@@ -222,8 +224,8 @@ export default async function Home() {
                   <Trophy className="w-5 h-5 text-[#ffd23f]" />
                 </div>
                 <div>
-                  <p className="text-[#ffd23f] font-bold text-xs uppercase tracking-widest">Featured Event</p>
-                  <h2 className="text-3xl font-black uppercase">Don&apos;t Miss It</h2>
+                  <p className="text-[#ffd23f] font-bold text-xs uppercase tracking-widest">{t.home.featuredEyebrow}</p>
+                  <h2 className="text-3xl font-black uppercase">{t.home.featuredTitle}</h2>
                 </div>
               </div>
 
@@ -237,7 +239,7 @@ export default async function Home() {
                   <div>
                     <div className="flex flex-wrap gap-2 mb-4">
                       <span className="pill bg-white/20 text-white border border-white/20">{featuredEvent.type}</span>
-                      <span className="pill bg-green-500 text-white">Upcoming</span>
+                      <span className="pill bg-green-500 text-white">{t.home.featuredUpcoming}</span>
                     </div>
                     <h3 className="text-3xl font-black mb-4">{featuredEvent.title}</h3>
                     {featuredEvent.description && (
@@ -246,7 +248,7 @@ export default async function Home() {
                     <div className="space-y-2.5 text-sm text-white/75">
                       <div className="flex items-center gap-3">
                         <Calendar className="w-4 h-4 text-[#ffd23f]" />
-                        {new Date(featuredEvent.date).toLocaleDateString("en-GB", {
+                        {new Date(featuredEvent.date).toLocaleDateString(t.common.dateLocale, {
                           weekday: "long", day: "numeric", month: "long", year: "numeric",
                         })}
                       </div>
@@ -282,8 +284,8 @@ export default async function Home() {
             <div className="max-w-6xl mx-auto">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
                 <div>
-                  <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-2">Mark Your Calendar</p>
-                  <h2 className="text-4xl font-black text-white uppercase">Upcoming Events</h2>
+                  <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-2">{t.home.upcomingEyebrow}</p>
+                  <h2 className="text-4xl font-black text-white uppercase">{t.home.upcomingTitle}</h2>
                 </div>
                 <div className="w-10 h-10 bg-[#ff6b35] rounded-xl flex items-center justify-center">
                   <Calendar className="w-5 h-5 text-white" />
@@ -305,18 +307,18 @@ export default async function Home() {
           <div className="max-w-5xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
               <div>
-                <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-1">Built for the Court</p>
-                <h2 className="text-3xl font-black text-white uppercase">Game Tools</h2>
+                <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-1">{t.home.toolsEyebrow}</p>
+                <h2 className="text-3xl font-black text-white uppercase">{t.home.toolsTitle}</h2>
               </div>
               <Link href="/tools" className="inline-flex items-center gap-2 text-white/40 hover:text-[#ff6b35] text-sm font-bold uppercase tracking-wider transition-colors">
-                All Tools <ArrowRight className="w-4 h-4" />
+                {t.home.toolsAll} <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                { icon: Trophy,    title: "Live Scoreboard",    desc: "Real-time score tracking: Basic, Player Stats, or Full Management mode.", href: "/game",       accent: "#ff6b35" },
-                { icon: Users,     title: "Team Sheet",         desc: "Build professional rosters and export to PDF before any game.",            href: "/teamsheet",  accent: "#004e89" },
-                { icon: Clipboard, title: "Stats Sheet",        desc: "Generate printable stat sheets, pre-filled from your team roster.",        href: "/statssheet", accent: "#ffd23f" },
+                { icon: Trophy,    title: t.home.toolScoreboard, desc: t.home.toolScoreboardDesc, href: "/game",       accent: "#ff6b35" },
+                { icon: Users,     title: t.home.toolTeamSheet,  desc: t.home.toolTeamSheetDesc,  href: "/teamsheet",  accent: "#004e89" },
+                { icon: Clipboard, title: t.home.toolStatsSheet, desc: t.home.toolStatsSheetDesc, href: "/statssheet", accent: "#ffd23f" },
               ].map(({ icon: Icon, title, desc, href, accent }, i) => (
                 <AnimateIn key={title} delay={i * 80}>
                 <Link
@@ -329,7 +331,7 @@ export default async function Home() {
                   <h3 className="text-white font-black uppercase tracking-tight text-sm mb-2">{title}</h3>
                   <p className="text-white/45 text-xs leading-relaxed mb-4">{desc}</p>
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest group-hover:gap-2.5 transition-all" style={{ color: accent }}>
-                    Open Tool <ArrowRight className="w-3 h-3" />
+                    {t.home.toolsOpen} <ArrowRight className="w-3 h-3" />
                   </span>
                 </Link>
                 </AnimateIn>
@@ -345,23 +347,22 @@ export default async function Home() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div>
-              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Our Mission</p>
+              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.home.storyEyebrow}</p>
               <h2 className="text-5xl sm:text-6xl font-black text-white uppercase mb-5">
-                Basketball<br />for Everyone
+                {t.home.storyTitle}
               </h2>
               <div className="w-12 h-1 bg-[#ff6b35] rounded-full mb-7" />
               <p className="text-white/60 text-lg leading-relaxed mb-4">
-                Madina Basketball runs daily pick-up games, structured training, and competitive tournaments.
-                Open to every level, every age.
+                {t.home.storyP1}
               </p>
               <p className="text-white/45 leading-relaxed mb-8">
-                Home to Zurak Basketball and Madina Old Gees. Built by 18 donors, run with full transparency.
+                {t.home.storyP2}
               </p>
               <div className="flex flex-col gap-3 mb-8">
                 {[
-                  { icon: Users,       label: "150+ Registered Players" },
-                  { icon: Trophy,      label: "2 Active Competing Teams" },
-                  { icon: CheckCircle, label: "100% Community-Built & Funded" },
+                  { icon: Users,       label: t.home.storyStat1 },
+                  { icon: Trophy,      label: t.home.storyStat2 },
+                  { icon: CheckCircle, label: t.home.storyStat3 },
                 ].map(({ icon: Icon, label }) => (
                   <div key={label} className="flex items-center gap-3 text-white/70 text-sm font-semibold">
                     <div className="w-8 h-8 bg-[#ff6b35]/10 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -375,7 +376,7 @@ export default async function Home() {
                 href="/journey"
                 className="inline-flex items-center gap-2 text-[#ff6b35] font-bold text-sm uppercase tracking-wider hover:gap-3 transition-all"
               >
-                Read Our Full Story <ArrowRight className="w-4 h-4" />
+                {t.home.storyCta} <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
@@ -389,7 +390,7 @@ export default async function Home() {
               </div>
               <div className="absolute -bottom-5 -left-5 bg-[#ff6b35] text-white rounded-2xl p-5 shadow-xl">
                 <div className="text-3xl font-black">2025</div>
-                <div className="text-xs font-bold uppercase tracking-widest opacity-80">Active &amp; Growing</div>
+                <div className="text-xs font-bold uppercase tracking-widest opacity-80">{t.home.storyBadgeYear}</div>
               </div>
               <div className="absolute -top-5 -right-5 w-32 h-32 rounded-xl overflow-hidden border-4 border-[#0a0a0a] shadow-xl hidden sm:block">
                 <Image
@@ -407,27 +408,27 @@ export default async function Home() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-14">
-              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-2">Join Us</p>
-              <h2 className="text-4xl sm:text-5xl font-black text-white uppercase">Get Involved</h2>
+              <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-2">{t.home.involvedEyebrow}</p>
+              <h2 className="text-4xl sm:text-5xl font-black text-white uppercase">{t.home.involvedTitle}</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
                 {
-                  icon: Users,    title: "Register to Play",
-                  desc: "Join 150+ players. Sign up for pick-up games, training sessions, and community tournaments.",
-                  href: "/register", cta: "Register Now",
+                  icon: Users,    title: t.home.involvedRegisterTitle,
+                  desc: t.home.involvedRegisterDesc,
+                  href: "/register", cta: t.home.involvedRegisterCta,
                   from: "from-[#ff6b35]/10", border: "border-[#ff6b35]/20",
                 },
                 {
-                  icon: Calendar, title: "Book the Court",
-                  desc: "Reserve the court for your team, school, or event during operating hours.",
-                  href: "/book", cta: "Book Now",
+                  icon: Calendar, title: t.home.involvedBookTitle,
+                  desc: t.home.involvedBookDesc,
+                  href: "/book", cta: t.home.involvedBookCta,
                   from: "from-[#004e89]/10", border: "border-[#004e89]/30",
                 },
                 {
-                  icon: Trophy,   title: "Our Story",
-                  desc: "See how 18 donors raised GHS 44,750 to build this court from the ground up.",
-                  href: "/journey", cta: "Read Journey",
+                  icon: Trophy,   title: t.home.involvedStoryTitle,
+                  desc: t.home.involvedStoryDesc,
+                  href: "/journey", cta: t.home.involvedStoryCta,
                   from: "from-[#ffd23f]/10", border: "border-[#ffd23f]/20",
                 },
               ].map(({ icon: Icon, title, desc, href, cta, from, border }, i) => (
@@ -465,23 +466,23 @@ export default async function Home() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#ff6b35]/50 to-[#ff6b35]" />
         <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-5xl sm:text-7xl font-black text-white uppercase leading-none mb-6">
-            Ready to Ball?
+            {t.home.finalTitle}
           </h2>
           <p className="text-xl text-white/80 max-w-xl mx-auto mb-10 font-medium">
-            The court is open. The community is here. Come be part of something real.
+            {t.home.finalSubtitle}
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
               href="/court"
               className="px-8 py-4 bg-white text-[#ff6b35] font-black text-sm uppercase tracking-wider rounded-xl hover:bg-gray-100 transition-all hover:scale-105 shadow-2xl"
             >
-              Visit the Court
+              {t.home.finalVisit}
             </Link>
             <Link
               href="/register"
               className="inline-flex items-center gap-2 px-8 py-4 bg-[#0a0a0a] text-white font-black text-sm uppercase tracking-wider rounded-xl hover:bg-black transition-all hover:scale-105 shadow-2xl"
             >
-              Join Now <ArrowRight className="w-4 h-4" />
+              {t.home.finalJoin} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>

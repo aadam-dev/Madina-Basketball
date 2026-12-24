@@ -15,6 +15,8 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import SiteWrapper from "@/components/SiteWrapper";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
+import { I18nProvider } from "@/lib/i18n/client";
+import { getLocale } from "@/lib/i18n/server";
 
 /**
  * Poppins font configuration
@@ -79,11 +81,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = getLocale();
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang={locale} className="scroll-smooth">
       <body className={`${poppins.variable} font-sans antialiased`}>
-        <ServiceWorkerRegistration />
-        <SiteWrapper>{children}</SiteWrapper>
+        <I18nProvider locale={locale}>
+          <ServiceWorkerRegistration />
+          <SiteWrapper>{children}</SiteWrapper>
+        </I18nProvider>
       </body>
     </html>
   );

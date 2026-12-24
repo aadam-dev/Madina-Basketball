@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Wifi, WifiOff, Cloud, CloudOff, RefreshCw } from 'lucide-react';
 import { getSyncQueue } from '@/lib/offline-storage';
+import { useI18n } from '@/lib/i18n/client';
 
 /**
  * Offline Indicator Component
@@ -11,6 +12,7 @@ import { getSyncQueue } from '@/lib/offline-storage';
  * Displays a non-intrusive indicator in the corner of the screen.
  */
 export default function OfflineIndicator() {
+  const { t } = useI18n();
   const [isOnline, setIsOnline] = useState(true);
   const [syncQueueCount, setSyncQueueCount] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -86,11 +88,11 @@ export default function OfflineIndicator() {
         {/* Status Text */}
         <div className="flex-1 min-w-0">
           <div className="text-sm font-semibold">
-            {isOnline ? (isSyncing ? 'Syncing...' : 'Online') : 'Offline'}
+            {isOnline ? (isSyncing ? t.offline.syncing : t.offline.online) : t.offline.offline}
           </div>
           {syncQueueCount > 0 && (
             <div className="text-xs text-gray-400">
-              {syncQueueCount} item{syncQueueCount !== 1 ? 's' : ''} to sync
+              {t.offline.itemsToSync.replace("{count}", String(syncQueueCount))}
             </div>
           )}
         </div>
@@ -100,7 +102,7 @@ export default function OfflineIndicator() {
           <button
             onClick={triggerSync}
             className="flex-shrink-0 p-1 hover:bg-gray-800 rounded transition-colors"
-            title="Sync now"
+            title={t.offline.syncNow}
           >
             <Cloud className="w-4 h-4 text-blue-400" />
           </button>

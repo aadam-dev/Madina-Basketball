@@ -7,6 +7,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from "motion/react"
 import HeroBackground from "@/components/HeroBackground";
 import MagneticButton from "@/components/motion/MagneticButton";
 import { EASE } from "@/lib/motion";
+import { useI18n } from "@/lib/i18n/client";
 
 /**
  * Cinematic homepage hero: scroll parallax on the video/texture layers,
@@ -16,6 +17,7 @@ import { EASE } from "@/lib/motion";
 export default function Hero() {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
+  const { t } = useI18n();
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -73,10 +75,10 @@ export default function Hero() {
             {[
               <span key="a" className="pill bg-green-500/20 border border-green-500/40 text-green-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse-slow" />
-                Court Active
+                {t.home.badgeActive}
               </span>,
-              <span key="b" className="pill bg-white/10 border border-white/20 text-white/70">Est. June 2025</span>,
-              <span key="c" className="pill bg-[#ff6b35]/20 border border-[#ff6b35]/40 text-[#ff6b35]">Libya Quarters, Madina</span>,
+              <span key="b" className="pill bg-white/10 border border-white/20 text-white/70">{t.home.badgeEst}</span>,
+              <span key="c" className="pill bg-[#ff6b35]/20 border border-[#ff6b35]/40 text-[#ff6b35]">{t.home.badgeLocation}</span>,
             ].map((badge, i) => (
               <motion.div key={i} {...rise(0.1 + i * 0.08)}>{badge}</motion.div>
             ))}
@@ -98,7 +100,7 @@ export default function Hero() {
             className="text-lg sm:text-xl text-white/65 max-w-xl mb-10 font-medium leading-relaxed"
             {...rise(0.55)}
           >
-            Community-built. Community-run. Libya Quarters&apos; premier basketball court — home to pick-up games, training, and tournament rivalries.
+            {t.home.heroSubtitle}
           </motion.p>
 
           {/* CTAs */}
@@ -109,7 +111,7 @@ export default function Hero() {
                 data-cursor
                 className="inline-flex items-center gap-2.5 px-8 py-4 bg-[#ff6b35] text-white font-bold text-sm uppercase tracking-wider rounded-xl hover:bg-[#e55a2b] transition-colors shadow-xl shadow-[#ff6b35]/25"
               >
-                Register to Play <ArrowRight className="w-4 h-4" />
+                {t.home.ctaRegister} <ArrowRight className="w-4 h-4" />
               </Link>
             </MagneticButton>
             <MagneticButton>
@@ -118,21 +120,21 @@ export default function Hero() {
                 data-cursor
                 className="inline-flex items-center gap-2.5 px-8 py-4 bg-white/10 backdrop-blur-sm border border-white/25 text-white font-bold text-sm uppercase tracking-wider rounded-xl hover:bg-white/20 transition-colors"
               >
-                Our Journey
+                {t.home.ctaJourney}
               </Link>
             </MagneticButton>
           </motion.div>
 
           <motion.div className="flex items-center gap-2 mt-10 text-white/35 text-sm" {...rise(0.8)}>
             <MapPin className="w-4 h-4" />
-            Libya Quarters, Madina, Accra, Ghana
+            {t.home.heroLocation}
           </motion.div>
         </div>
       </motion.div>
 
       {/* Scroll cue */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40 z-10">
-        <span className="text-white text-[0.55rem] font-bold tracking-[0.3em] uppercase">Scroll</span>
+        <span className="text-white text-[0.55rem] font-bold tracking-[0.3em] uppercase">{t.home.scroll}</span>
         <div className="w-px h-8 bg-white/50 animate-scroll-cue" />
       </div>
     </section>

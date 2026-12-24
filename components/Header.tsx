@@ -5,24 +5,28 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowRight } from "lucide-react";
+import { useI18n } from "@/lib/i18n/client";
+import type { Messages } from "@/lib/i18n/dictionaries";
+import LanguageToggle from "@/components/LanguageToggle";
 
-const NAV_LINKS = [
-  { href: "/about",     label: "About" },
-  { href: "/court",     label: "The Court" },
-  { href: "/team",      label: "Leadership" },
-  { href: "/teams",     label: "Our Teams" },
-  { href: "/training",  label: "Training" },
-  { href: "/kids",      label: "Kids" },
-  { href: "/media",     label: "Media" },
-  { href: "/partners",  label: "Partners" },
-  { href: "/play",      label: "Play" },
-  { href: "/tools",     label: "Tools" },
+const NAV_LINKS: { href: string; key: keyof Messages["nav"] }[] = [
+  { href: "/about",     key: "about" },
+  { href: "/court",     key: "court" },
+  { href: "/team",      key: "leadership" },
+  { href: "/teams",     key: "teams" },
+  { href: "/training",  key: "training" },
+  { href: "/kids",      key: "kids" },
+  { href: "/media",     key: "media" },
+  { href: "/partners",  key: "partners" },
+  { href: "/play",      key: "play" },
+  { href: "/tools",     key: "tools" },
 ];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const { t } = useI18n();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -70,7 +74,7 @@ export default function Header() {
                   Madina <span className="text-[#ff6b35]">Basketball</span>
                 </div>
                 <div className="text-[0.6rem] text-white/35 font-semibold tracking-widest uppercase hidden sm:block">
-                  Libya Quarters · Accra
+                  {t.nav.tagline}
                 </div>
               </div>
             </Link>
@@ -90,7 +94,7 @@ export default function Header() {
                         : "text-white/55 hover:text-white hover:bg-white/6"
                     }`}
                   >
-                    {link.label}
+                    {t.nav[link.key]}
                   </Link>
                 );
               })}
@@ -99,22 +103,23 @@ export default function Header() {
                 prefetch={true}
                 className="ml-2 px-3 py-2 text-[0.78rem] font-semibold uppercase tracking-wider text-white/55 transition-colors hover:text-white"
               >
-                Contact
+                {t.nav.contact}
               </Link>
               <Link
                 href="/register"
                 prefetch={true}
                 className="ml-1 px-5 py-2 bg-[#ff6b35] text-white text-[0.78rem] font-bold rounded-lg hover:bg-[#e55a2b] transition-colors uppercase tracking-wider"
               >
-                Register
+                {t.nav.register}
               </Link>
+              <LanguageToggle className="ml-2" />
             </div>
 
             {/* ── Mobile Toggle ── */}
             <button
               onClick={() => setOpen(!open)}
               className="lg:hidden w-11 h-11 flex items-center justify-center text-white/60 hover:text-white transition-colors rounded-lg hover:bg-white/8 active:bg-white/12"
-              aria-label={open ? "Close menu" : "Open menu"}
+              aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
             >
               {open ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -142,7 +147,7 @@ export default function Header() {
             <button
               onClick={() => setOpen(false)}
               className="w-11 h-11 flex items-center justify-center text-white/60 hover:text-white transition-colors rounded-lg hover:bg-white/8"
-              aria-label="Close menu"
+              aria-label={t.nav.closeMenu}
             >
               <X size={22} />
             </button>
@@ -165,7 +170,7 @@ export default function Header() {
                         : "text-white/65 hover:text-white hover:bg-white/6"
                     }`}
                   >
-                    {link.label}
+                    {t.nav[link.key]}
                     <ArrowRight className={`w-4 h-4 transition-opacity text-[#ff6b35] ${active ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`} />
                   </Link>
                 );
@@ -179,7 +184,7 @@ export default function Header() {
                 onClick={() => setOpen(false)}
                 className="flex h-[52px] w-full items-center justify-center rounded-xl bg-[#ff6b35] text-base font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#e55a2b]"
               >
-                Register to Play
+                {t.nav.registerToPlay}
               </Link>
               <Link
                 href="/contact"
@@ -187,15 +192,19 @@ export default function Header() {
                 onClick={() => setOpen(false)}
                 className="flex h-[48px] w-full items-center justify-center rounded-xl border border-white/15 text-sm font-semibold uppercase tracking-wider text-white/70 transition-colors hover:bg-white/5 hover:text-white"
               >
-                Contact Us
+                {t.nav.contactUs}
               </Link>
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-white/40 text-xs font-bold uppercase tracking-widest">{t.language.label}</span>
+                <LanguageToggle />
+              </div>
             </div>
           </nav>
 
           {/* Bottom branding */}
           <div className="px-6 pb-8 pt-4 border-t border-white/6 flex-shrink-0">
             <p className="text-white/25 text-xs uppercase tracking-widest font-bold">
-              Libya Quarters · Madina · Accra, Ghana
+              {t.nav.mobileFooter}
             </p>
           </div>
         </div>
