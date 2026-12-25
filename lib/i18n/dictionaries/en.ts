@@ -7,6 +7,11 @@
  * is NOT in here — it renders in whatever language it was written.
  */
 
+/** Structured content model for the long-form legal pages (privacy, terms). */
+export type LegalItem = { id?: string; label?: string; text: string; href?: string; linkText?: string };
+export type LegalBlock = { kind: "p" | "h3" | "ul" | "callout"; id?: string; text?: string; label?: string; items?: LegalItem[] };
+export type LegalSection = { id?: string; heading: string; blocks: LegalBlock[] };
+
 const en = {
   common: {
     /** BCP-47 tag for Intl date/number formatting. */
@@ -1559,6 +1564,365 @@ const en = {
         "Transparency doesn't end with the renovation. We remain committed to open communication about court operations, maintenance, and any future initiatives.",
       requestDocs: "Request Documentation",
       learnMore: "Learn More About the Project",
+    },
+  },
+
+  legal: {
+    privacy: {
+      heroTitle: "Privacy Policy",
+      heroSubtitle: "How we collect, use, and protect your information",
+      lastUpdatedLabel: "Last Updated:",
+      lastUpdated: "October 2026",
+      intro:
+        "At Madina Basketball, we are committed to protecting your privacy and being transparent about how we collect, use, and safeguard your personal information. This Privacy Policy explains our practices regarding data collection and usage.",
+      sections: ([
+        {
+          id: "your-information",
+          heading: "Information We Collect",
+          blocks: [
+            { kind: "h3", text: "Personal Information" },
+            { kind: "p", text: "We collect personal information that you voluntarily provide on this website when you:" },
+            {
+              kind: "ul",
+              items: [
+                { label: "Register to Play:", text: "Name, phone number, email (if provided), area, skill level, how you want to play, optional date of birth and player details, an emergency contact, and, for players under 18, a parent or guardian. A medical note is optional and only for emergencies." },
+                { label: "Book the Court:", text: "Name, phone, optional email, organisation, date, time, and the purpose of the booking." },
+                { id: "messages", label: "Contact Us:", text: "Name, phone, optional email, and the message. Volunteer notes are stored with the message so we can reply." },
+                { id: "support", label: "Support the court:", text: "Name, phone, optional organisation and email, and what you are offering. This form does not collect payment. Your contact details stay private unless you allow us to list your name after a gift is received." },
+                { label: "Use Game Tools:", text: "Team names, player names, jersey numbers, and game statistics (stored locally in your browser or passed via URL parameters)" },
+              ],
+            },
+            { kind: "h3", text: "Automatically Collected Information" },
+            { kind: "p", text: "When you visit our website, we may automatically collect certain information, including:" },
+            {
+              kind: "ul",
+              id: "visits",
+              items: [
+                { text: "IP address and browser type" },
+                { text: "Device information and operating system" },
+                { text: "Pages visited on this site" },
+                { text: "Referring website addresses" },
+                { text: "Screen size and language when your browser sends them" },
+                { text: "Approximate country or city when our host provides it" },
+              ],
+            },
+            { kind: "p", text: "These page visits are stored in our own database for the court team. We do not sell them, and we do not send them to Google Analytics. Admin pages are not counted." },
+          ],
+        },
+        {
+          heading: "How We Collect Information",
+          blocks: [
+            {
+              kind: "ul",
+              items: [
+                { label: "Forms on this website:", text: "Registration, booking, contact, and support offers are stored in our database. They are not sent to Google Forms." },
+                { label: "Direct Contact:", text: "Information you provide when contacting us via email, WhatsApp, or other communication channels" },
+                { label: "Website visits:", text: "A short first-party beacon records public page views in our database for the admin visits screen" },
+                { label: "Admin Portal:", text: "Authentication credentials for authorized administrators" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "How We Use Your Information",
+          blocks: [
+            { kind: "p", text: "We use the information we collect for the following purposes:" },
+            {
+              kind: "ul",
+              items: [
+                { text: "To process and manage player registrations, including calling an emergency contact if someone is hurt" },
+                { text: "To handle court booking requests and confirmations" },
+                { text: "To respond to your inquiries and provide customer support" },
+                { text: "To account for sponsorship and gifts that actually arrive" },
+                { id: "impact-reports", text: "To publish aggregate impact reports for the community and partners. Those reports may count players by age group, area, and skill. They never include a name, phone, email, emergency contact, guardian, medical note, or message." },
+                { text: "To notify administrators that a form was submitted. Those alerts name the person and the type of form. They do not include medical notes, guardian details, message text, or gift amounts." },
+                { text: "To improve our website and services" },
+                { text: "To ensure the security and proper functioning of our website" },
+                { text: "To comply with legal obligations" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Data Storage and Security",
+          blocks: [
+            { kind: "h3", text: "Where Your Data is Stored" },
+            {
+              kind: "ul",
+              items: [
+                { id: "bookings", label: "Our database:", text: "Registration, booking, contact, and support records are stored in Supabase (PostgreSQL). Court-use totals, such as date, purpose, and hours, may appear in reports without contact details. The public fundraising sheet for the renovation remains a separate Google Sheet." },
+                { label: "Vercel:", text: "Website hosting and deployment platform" },
+                { label: "Local Storage:", text: "Game tool data (team rosters, scores) may be stored locally in your browser and is not transmitted to our servers" },
+              ],
+            },
+            { kind: "h3", text: "Security Measures" },
+            { kind: "p", text: "We implement appropriate technical and organizational measures to protect your personal information, including:" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Secure HTTPS encryption for data transmission" },
+                { text: "Password hashing for admin authentication" },
+                { text: "Access controls and authentication for admin portal" },
+                { text: "Regular security updates and monitoring" },
+                { text: "Secure hosting infrastructure" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Data Sharing and Disclosure",
+          blocks: [
+            { kind: "p", text: "We do not sell, trade, or rent your personal information to third parties. We may share your information only in the following circumstances:" },
+            {
+              kind: "ul",
+              items: [
+                { label: "Service Providers:", text: "With trusted providers who host the website and database (Supabase, Vercel), subject to their privacy terms" },
+                { label: "Legal Requirements:", text: "When required by law, court order, or government regulation" },
+                { label: "Safety and Security:", text: "To protect the rights, property, or safety of Madina Basketball, our users, or others" },
+                { label: "With Your Consent:", text: "When you have given explicit consent for us to share your information" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Third-Party Services",
+          blocks: [
+            { kind: "p", text: "Our website uses the following third-party services that may collect or process your information:" },
+            {
+              kind: "ul",
+              items: [
+                { label: "Supabase:", text: "For database and storage services. Subject to ", href: "https://supabase.com/privacy", linkText: "Supabase's Privacy Policy" },
+                { label: "Vercel:", text: "For website hosting. Subject to ", href: "https://vercel.com/legal/privacy-policy", linkText: "Vercel's Privacy Policy" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Your Rights and Choices",
+          blocks: [
+            { kind: "p", text: "You have the following rights regarding your personal information:" },
+            {
+              kind: "ul",
+              items: [
+                { label: "Access:", text: "Request access to the personal information we hold about you" },
+                { label: "Correction:", text: "Request correction of inaccurate or incomplete information" },
+                { label: "Deletion:", text: "Request deletion of your personal information (subject to legal and operational requirements)" },
+                { label: "Objection:", text: "Object to processing of your personal information for certain purposes" },
+                { label: "Data Portability:", text: "Request a copy of your data in a structured, machine-readable format" },
+                { label: "Withdraw Consent:", text: "Withdraw consent for data processing where consent is the legal basis" },
+              ],
+            },
+            { kind: "p", text: "To exercise any of these rights, please contact us using the information provided in the \"Contact Us\" section below." },
+          ],
+        },
+        {
+          heading: "Data Retention",
+          blocks: [
+            { kind: "p", text: "We retain your personal information only for as long as necessary to fulfill the purposes outlined in this Privacy Policy, unless a longer retention period is required or permitted by law. Specifically:" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Registration data: Retained while you remain part of the community" },
+                { text: "Booking records: Retained for operational and record-keeping purposes" },
+                { text: "Contact inquiries: Retained until the inquiry is resolved and for a reasonable period afterward" },
+                { text: "Support offers and received gifts: Retained so the court can account for what arrived" },
+                { text: "Admin authentication data: Retained while the account is active" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Children's Privacy",
+          blocks: [
+            { kind: "p", text: "Our services are open to players of all ages, including minors. If you are under 18, a parent or guardian must agree before we store your registration. We keep guardian details for safety and do not publish them." },
+          ],
+        },
+        {
+          heading: "Changes to This Privacy Policy",
+          blocks: [
+            { kind: "p", text: "We may update this Privacy Policy from time to time to reflect changes in our practices or for other operational, legal, or regulatory reasons. We will notify you of any material changes by posting the new Privacy Policy on this page and updating the \"Last Updated\" date. We encourage you to review this Privacy Policy periodically to stay informed about how we protect your information." },
+          ],
+        },
+      ] as LegalSection[]),
+      contactHeading: "Contact Us",
+      contactIntro: "If you have any questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact us:",
+      emailLabel: "Email",
+      whatsappLabel: "WhatsApp",
+      addressLabel: "Address",
+      address: "Libya Quarters, Madina, Accra, Ghana",
+      governingHeading: "Governing Law",
+      governingText: "This Privacy Policy is governed by the laws of Ghana. Any disputes arising from or related to this Privacy Policy shall be subject to the exclusive jurisdiction of the courts of Ghana.",
+      footerNote: "By using our website and services, you acknowledge that you have read and understood this Privacy Policy.",
+    },
+    terms: {
+      heroTitle: "Terms of Service",
+      heroSubtitle: "Rules and regulations for using the Madina Basketball court",
+      lastUpdatedLabel: "Last Updated:",
+      lastUpdated: "January 2025",
+      intro:
+        "Welcome to Madina Basketball. These Terms of Service (\"Terms\") govern your access to and use of the Madina Basketball court, website, and services. By registering, booking, or using our facilities, you agree to be bound by these Terms.",
+      sections: ([
+        {
+          heading: "Acceptance of Terms",
+          blocks: [
+            { kind: "p", text: "By accessing or using the Madina Basketball court, website, or services, you agree to comply with and be bound by these Terms. If you do not agree to these Terms, you may not use our facilities or services." },
+          ],
+        },
+        {
+          id: "court-rules",
+          heading: "Court Usage Rules and Regulations",
+          blocks: [
+            { kind: "h3", text: "General Rules" },
+            {
+              kind: "ul",
+              items: [
+                { text: "The court is a community facility and should be treated with respect" },
+                { text: "All users must follow safety guidelines and use appropriate equipment" },
+                { text: "No vandalism, graffiti, or damage to court facilities or equipment" },
+                { text: "Respect other users and maintain a positive, inclusive environment" },
+                { text: "Follow posted court hours and any temporary restrictions" },
+                { text: "Clean up after yourself and dispose of trash properly" },
+              ],
+            },
+            { kind: "h3", text: "Booking and Reservations" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Court bookings must be made in advance through the official booking process" },
+                { text: "Bookings are subject to availability and may be limited during peak times" },
+                { text: "You must arrive on time for your booked slot" },
+                { text: "Failure to show up for a booking may result in restrictions on future bookings" },
+                { text: "Bookings may be cancelled or modified by management for operational reasons" },
+                { text: "Refunds or rescheduling policies will be communicated at the time of booking" },
+              ],
+            },
+            { kind: "h3", text: "Code of Conduct" },
+            { kind: "p", text: "All users must adhere to the following code of conduct:" },
+            {
+              kind: "ul",
+              items: [
+                { label: "Respect:", text: "Treat all players, staff, and community members with respect and dignity" },
+                { label: "Inclusivity:", text: "Welcome players of all skill levels, ages, and backgrounds" },
+                { label: "Sportsmanship:", text: "Display good sportsmanship and fair play at all times" },
+                { label: "No Discrimination:", text: "Zero tolerance for discrimination, harassment, or exclusionary behavior" },
+                { label: "No Violence:", text: "Physical violence, threats, or aggressive behavior is strictly prohibited" },
+                { label: "No Drugs or Alcohol:", text: "Use of illegal substances or alcohol on court premises is prohibited" },
+                { label: "Appropriate Language:", text: "Use respectful language and avoid profanity or offensive remarks" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Registration Requirements",
+          blocks: [
+            { kind: "h3", text: "Player Registration" },
+            {
+              kind: "ul",
+              items: [
+                { text: "All players are encouraged to register through the official registration process" },
+                { text: "Registration helps us understand our community and keep you informed about events" },
+                { text: "You must provide accurate and complete information during registration" },
+                { text: "Minors (under 18) must have parental or guardian consent to register" },
+                { text: "Registration is free and open to all skill levels" },
+              ],
+            },
+            { kind: "h3", text: "Account Responsibility" },
+            {
+              kind: "ul",
+              items: [
+                { text: "You are responsible for maintaining the confidentiality of any account credentials" },
+                { text: "You are responsible for all activities that occur under your account" },
+                { text: "You must notify us immediately of any unauthorized use of your account" },
+                { text: "We reserve the right to suspend or terminate accounts that violate these Terms" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Liability and Disclaimers",
+          blocks: [
+            { kind: "callout", label: "Assumption of Risk", text: "Basketball and physical activities involve inherent risks of injury. By using the court, you acknowledge and assume all risks associated with participation in basketball activities." },
+            { kind: "h3", text: "Limitation of Liability" },
+            { kind: "p", text: "To the maximum extent permitted by law:" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Madina Basketball, its organizers, volunteers, and partners shall not be liable for any injuries, damages, or losses arising from use of the court or participation in activities" },
+                { text: "We are not responsible for lost, stolen, or damaged personal property" },
+                { text: "We do not guarantee the availability of the court or equipment at all times" },
+                { text: "We reserve the right to close the court for maintenance, events, or safety reasons" },
+              ],
+            },
+            { kind: "h3", text: "Medical Condition" },
+            { kind: "p", text: "If you have any medical conditions or concerns, please consult with a healthcare professional before participating in basketball activities. You are responsible for ensuring you are physically able to participate safely." },
+          ],
+        },
+        {
+          heading: "Intellectual Property",
+          blocks: [
+            { kind: "p", text: "All content on the Madina Basketball website, including text, graphics, logos, images, and software, is the property of Madina Basketball or its content suppliers and is protected by copyright and other intellectual property laws." },
+            { kind: "p", text: "You may not reproduce, distribute, modify, or create derivative works from any content on the website without prior written permission from Madina Basketball." },
+          ],
+        },
+        {
+          heading: "Prohibited Activities",
+          blocks: [
+            { kind: "p", text: "The following activities are strictly prohibited:" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Vandalism, graffiti, or intentional damage to court facilities or equipment" },
+                { text: "Use of the court for illegal activities" },
+                { text: "Harassment, discrimination, or threatening behavior toward other users" },
+                { text: "Unauthorized commercial activities or solicitation" },
+                { text: "Interference with court operations or other users' enjoyment of the facility" },
+                { text: "Attempting to gain unauthorized access to administrative systems or accounts" },
+                { text: "Posting false, misleading, or defamatory information" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Termination",
+          blocks: [
+            { kind: "p", text: "We reserve the right to suspend or terminate your access to the court and services, with or without notice, for any violation of these Terms or for any other reason we deem necessary to protect the safety and integrity of the facility and community." },
+            { kind: "p", text: "Upon termination, your right to use the court and services will immediately cease. We may also remove or delete any information or content associated with your account." },
+          ],
+        },
+        {
+          heading: "Modifications to Terms",
+          blocks: [
+            { kind: "p", text: "We reserve the right to modify these Terms at any time. We will notify users of any material changes by posting the updated Terms on this page and updating the \"Last Updated\" date. Your continued use of the court and services after such modifications constitutes your acceptance of the updated Terms." },
+          ],
+        },
+        {
+          heading: "Dispute Resolution",
+          blocks: [
+            { kind: "p", text: "In the event of any dispute arising from or relating to these Terms or your use of the court:" },
+            {
+              kind: "ul",
+              items: [
+                { text: "We encourage you to contact us first to attempt to resolve the dispute amicably" },
+                { text: "If a dispute cannot be resolved through direct communication, it shall be subject to the exclusive jurisdiction of the courts of Ghana" },
+                { text: "These Terms shall be governed by and construed in accordance with the laws of Ghana" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Severability",
+          blocks: [
+            { kind: "p", text: "If any provision of these Terms is found to be invalid, illegal, or unenforceable, the remaining provisions shall continue in full force and effect." },
+          ],
+        },
+      ] as LegalSection[]),
+      contactHeading: "Questions About These Terms",
+      contactIntro: "If you have any questions about these Terms of Service, please contact us:",
+      emailLabel: "Email",
+      whatsappLabel: "WhatsApp",
+      addressLabel: "Location",
+      address: "Libya Quarters, Madina, Accra, Ghana",
+      footerNote: "By using the Madina Basketball court, website, or services, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.",
     },
   },
 };

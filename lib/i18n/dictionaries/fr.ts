@@ -1648,6 +1648,365 @@ const fr: Messages = {
       learnMore: "En savoir plus sur le projet",
     },
   },
+
+  legal: {
+    privacy: {
+      heroTitle: "Politique de confidentialité",
+      heroSubtitle: "Comment nous collectons, utilisons et protégeons vos informations",
+      lastUpdatedLabel: "Dernière mise à jour :",
+      lastUpdated: "Octobre 2026",
+      intro:
+        "Chez Madina Basketball, nous nous engageons à protéger votre vie privée et à être transparents sur la façon dont nous collectons, utilisons et protégeons vos informations personnelles. Cette politique de confidentialité explique nos pratiques en matière de collecte et d'utilisation des données.",
+      sections: [
+        {
+          id: "your-information",
+          heading: "Informations que nous collectons",
+          blocks: [
+            { kind: "h3", text: "Informations personnelles" },
+            { kind: "p", text: "Nous collectons les informations personnelles que vous fournissez volontairement sur ce site lorsque vous :" },
+            {
+              kind: "ul",
+              items: [
+                { label: "Vous inscrivez pour jouer :", text: "Nom, numéro de téléphone, e-mail (si fourni), quartier, niveau, façon dont vous souhaitez jouer, date de naissance et détails du joueur facultatifs, un contact d'urgence et, pour les joueurs de moins de 18 ans, un parent ou tuteur. Une note médicale est facultative et sert uniquement en cas d'urgence." },
+                { label: "Réservez le terrain :", text: "Nom, téléphone, e-mail facultatif, organisation, date, heure et objet de la réservation." },
+                { id: "messages", label: "Nous contactez :", text: "Nom, téléphone, e-mail facultatif et le message. Les notes des bénévoles sont conservées avec le message afin que nous puissions répondre." },
+                { id: "support", label: "Soutenez le terrain :", text: "Nom, téléphone, organisation et e-mail facultatifs, et ce que vous proposez. Ce formulaire ne collecte aucun paiement. Vos coordonnées restent privées sauf si vous nous autorisez à mentionner votre nom après réception d'un don." },
+                { label: "Utilisez les outils de jeu :", text: "Noms d'équipes, noms des joueurs, numéros de maillot et statistiques de match (stockés localement dans votre navigateur ou transmis via les paramètres d'URL)" },
+              ],
+            },
+            { kind: "h3", text: "Informations collectées automatiquement" },
+            { kind: "p", text: "Lorsque vous visitez notre site, nous pouvons collecter automatiquement certaines informations, notamment :" },
+            {
+              kind: "ul",
+              id: "visits",
+              items: [
+                { text: "Adresse IP et type de navigateur" },
+                { text: "Informations sur l'appareil et le système d'exploitation" },
+                { text: "Pages visitées sur ce site" },
+                { text: "Adresses des sites référents" },
+                { text: "Taille d'écran et langue lorsque votre navigateur les transmet" },
+                { text: "Pays ou ville approximatifs lorsque notre hébergeur les fournit" },
+              ],
+            },
+            { kind: "p", text: "Ces visites de pages sont stockées dans notre propre base de données pour l'équipe du terrain. Nous ne les vendons pas et ne les envoyons pas à Google Analytics. Les pages d'administration ne sont pas comptabilisées." },
+          ],
+        },
+        {
+          heading: "Comment nous collectons les informations",
+          blocks: [
+            {
+              kind: "ul",
+              items: [
+                { label: "Formulaires de ce site :", text: "Les inscriptions, réservations, messages de contact et offres de soutien sont stockés dans notre base de données. Ils ne sont pas envoyés à Google Forms." },
+                { label: "Contact direct :", text: "Les informations que vous fournissez lorsque vous nous contactez par e-mail, WhatsApp ou d'autres canaux de communication" },
+                { label: "Visites du site :", text: "Un bref traceur propriétaire enregistre les vues des pages publiques dans notre base de données pour l'écran des visites de l'administration" },
+                { label: "Portail d'administration :", text: "Identifiants d'authentification pour les administrateurs autorisés" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Comment nous utilisons vos informations",
+          blocks: [
+            { kind: "p", text: "Nous utilisons les informations collectées aux fins suivantes :" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Traiter et gérer les inscriptions des joueurs, y compris appeler un contact d'urgence en cas de blessure" },
+                { text: "Gérer les demandes et confirmations de réservation du terrain" },
+                { text: "Répondre à vos demandes et fournir une assistance" },
+                { text: "Rendre compte des parrainages et des dons effectivement reçus" },
+                { id: "impact-reports", text: "Publier des rapports d'impact agrégés pour la communauté et les partenaires. Ces rapports peuvent dénombrer les joueurs par tranche d'âge, quartier et niveau. Ils n'incluent jamais de nom, téléphone, e-mail, contact d'urgence, tuteur, note médicale ou message." },
+                { text: "Informer les administrateurs qu'un formulaire a été soumis. Ces alertes nomment la personne et le type de formulaire. Elles n'incluent pas les notes médicales, les détails du tuteur, le texte du message ni les montants des dons." },
+                { text: "Améliorer notre site et nos services" },
+                { text: "Assurer la sécurité et le bon fonctionnement de notre site" },
+                { text: "Respecter les obligations légales" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Stockage et sécurité des données",
+          blocks: [
+            { kind: "h3", text: "Où vos données sont stockées" },
+            {
+              kind: "ul",
+              items: [
+                { id: "bookings", label: "Notre base de données :", text: "Les inscriptions, réservations, messages de contact et dossiers de soutien sont stockés dans Supabase (PostgreSQL). Les totaux d'utilisation du terrain, tels que la date, l'objet et les heures, peuvent apparaître dans les rapports sans les coordonnées. La feuille publique de collecte de fonds pour la rénovation reste un Google Sheet distinct." },
+                { label: "Vercel :", text: "Plateforme d'hébergement et de déploiement du site" },
+                { label: "Stockage local :", text: "Les données des outils de jeu (effectifs des équipes, scores) peuvent être stockées localement dans votre navigateur et ne sont pas transmises à nos serveurs" },
+              ],
+            },
+            { kind: "h3", text: "Mesures de sécurité" },
+            { kind: "p", text: "Nous mettons en œuvre des mesures techniques et organisationnelles appropriées pour protéger vos informations personnelles, notamment :" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Chiffrement HTTPS sécurisé pour la transmission des données" },
+                { text: "Hachage des mots de passe pour l'authentification des administrateurs" },
+                { text: "Contrôles d'accès et authentification pour le portail d'administration" },
+                { text: "Mises à jour de sécurité et surveillance régulières" },
+                { text: "Infrastructure d'hébergement sécurisée" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Partage et divulgation des données",
+          blocks: [
+            { kind: "p", text: "Nous ne vendons, n'échangeons ni ne louons vos informations personnelles à des tiers. Nous pouvons partager vos informations uniquement dans les cas suivants :" },
+            {
+              kind: "ul",
+              items: [
+                { label: "Prestataires de services :", text: "Avec des prestataires de confiance qui hébergent le site et la base de données (Supabase, Vercel), sous réserve de leurs conditions de confidentialité" },
+                { label: "Obligations légales :", text: "Lorsque la loi, une décision de justice ou une réglementation gouvernementale l'exige" },
+                { label: "Sécurité et protection :", text: "Pour protéger les droits, les biens ou la sécurité de Madina Basketball, de nos utilisateurs ou d'autrui" },
+                { label: "Avec votre consentement :", text: "Lorsque vous avez donné un consentement explicite au partage de vos informations" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Services tiers",
+          blocks: [
+            { kind: "p", text: "Notre site utilise les services tiers suivants, susceptibles de collecter ou de traiter vos informations :" },
+            {
+              kind: "ul",
+              items: [
+                { label: "Supabase :", text: "Pour les services de base de données et de stockage. Soumis à la ", href: "https://supabase.com/privacy", linkText: "politique de confidentialité de Supabase" },
+                { label: "Vercel :", text: "Pour l'hébergement du site. Soumis à la ", href: "https://vercel.com/legal/privacy-policy", linkText: "politique de confidentialité de Vercel" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Vos droits et choix",
+          blocks: [
+            { kind: "p", text: "Vous disposez des droits suivants concernant vos informations personnelles :" },
+            {
+              kind: "ul",
+              items: [
+                { label: "Accès :", text: "Demander l'accès aux informations personnelles que nous détenons à votre sujet" },
+                { label: "Rectification :", text: "Demander la correction d'informations inexactes ou incomplètes" },
+                { label: "Suppression :", text: "Demander la suppression de vos informations personnelles (sous réserve des exigences légales et opérationnelles)" },
+                { label: "Opposition :", text: "Vous opposer au traitement de vos informations personnelles à certaines fins" },
+                { label: "Portabilité des données :", text: "Demander une copie de vos données dans un format structuré et lisible par machine" },
+                { label: "Retrait du consentement :", text: "Retirer votre consentement au traitement des données lorsque le consentement en est la base légale" },
+              ],
+            },
+            { kind: "p", text: "Pour exercer l'un de ces droits, veuillez nous contacter à l'aide des informations indiquées dans la section « Nous contacter » ci-dessous." },
+          ],
+        },
+        {
+          heading: "Conservation des données",
+          blocks: [
+            { kind: "p", text: "Nous conservons vos informations personnelles uniquement aussi longtemps que nécessaire pour atteindre les objectifs décrits dans cette politique de confidentialité, sauf si une durée de conservation plus longue est requise ou permise par la loi. Plus précisément :" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Données d'inscription : conservées tant que vous faites partie de la communauté" },
+                { text: "Dossiers de réservation : conservés à des fins opérationnelles et d'archivage" },
+                { text: "Demandes de contact : conservées jusqu'à la résolution de la demande et pendant une période raisonnable ensuite" },
+                { text: "Offres de soutien et dons reçus : conservés afin que le terrain puisse rendre compte de ce qui est arrivé" },
+                { text: "Données d'authentification des administrateurs : conservées tant que le compte est actif" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Confidentialité des mineurs",
+          blocks: [
+            { kind: "p", text: "Nos services sont ouverts aux joueurs de tous âges, y compris les mineurs. Si vous avez moins de 18 ans, un parent ou tuteur doit donner son accord avant que nous enregistrions votre inscription. Nous conservons les coordonnées du tuteur pour des raisons de sécurité et ne les publions pas." },
+          ],
+        },
+        {
+          heading: "Modifications de cette politique de confidentialité",
+          blocks: [
+            { kind: "p", text: "Nous pouvons mettre à jour cette politique de confidentialité de temps à autre pour refléter des changements dans nos pratiques ou pour d'autres raisons opérationnelles, légales ou réglementaires. Nous vous informerons de tout changement important en publiant la nouvelle politique sur cette page et en mettant à jour la date de « dernière mise à jour ». Nous vous encourageons à consulter périodiquement cette politique pour rester informé de la façon dont nous protégeons vos informations." },
+          ],
+        },
+      ],
+      contactHeading: "Nous contacter",
+      contactIntro: "Si vous avez des questions, des préoccupations ou des demandes concernant cette politique de confidentialité ou nos pratiques en matière de données, veuillez nous contacter :",
+      emailLabel: "E-mail",
+      whatsappLabel: "WhatsApp",
+      addressLabel: "Adresse",
+      address: "Libya Quarters, Madina, Accra, Ghana",
+      governingHeading: "Droit applicable",
+      governingText: "Cette politique de confidentialité est régie par les lois du Ghana. Tout litige découlant de ou lié à cette politique de confidentialité relève de la compétence exclusive des tribunaux du Ghana.",
+      footerNote: "En utilisant notre site et nos services, vous reconnaissez avoir lu et compris cette politique de confidentialité.",
+    },
+    terms: {
+      heroTitle: "Conditions d'utilisation",
+      heroSubtitle: "Règles et règlements pour l'utilisation du terrain de Madina Basketball",
+      lastUpdatedLabel: "Dernière mise à jour :",
+      lastUpdated: "Janvier 2025",
+      intro:
+        "Bienvenue chez Madina Basketball. Ces conditions d'utilisation (« Conditions ») régissent votre accès et votre utilisation du terrain, du site et des services de Madina Basketball. En vous inscrivant, en réservant ou en utilisant nos installations, vous acceptez d'être lié par ces Conditions.",
+      sections: [
+        {
+          heading: "Acceptation des conditions",
+          blocks: [
+            { kind: "p", text: "En accédant au terrain, au site ou aux services de Madina Basketball ou en les utilisant, vous acceptez de respecter ces Conditions et d'être lié par celles-ci. Si vous n'acceptez pas ces Conditions, vous ne pouvez pas utiliser nos installations ni nos services." },
+          ],
+        },
+        {
+          id: "court-rules",
+          heading: "Règles et règlements d'utilisation du terrain",
+          blocks: [
+            { kind: "h3", text: "Règles générales" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Le terrain est une installation communautaire et doit être traité avec respect" },
+                { text: "Tous les utilisateurs doivent suivre les consignes de sécurité et utiliser un équipement approprié" },
+                { text: "Aucun vandalisme, graffiti ou dommage aux installations ou équipements du terrain" },
+                { text: "Respectez les autres utilisateurs et maintenez un environnement positif et inclusif" },
+                { text: "Respectez les horaires affichés du terrain et toute restriction temporaire" },
+                { text: "Nettoyez après votre passage et jetez vos déchets correctement" },
+              ],
+            },
+            { kind: "h3", text: "Réservations" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Les réservations du terrain doivent être effectuées à l'avance via la procédure de réservation officielle" },
+                { text: "Les réservations sont soumises à disponibilité et peuvent être limitées aux heures de pointe" },
+                { text: "Vous devez arriver à l'heure pour votre créneau réservé" },
+                { text: "Le non-respect d'une réservation peut entraîner des restrictions sur les réservations futures" },
+                { text: "Les réservations peuvent être annulées ou modifiées par la direction pour des raisons opérationnelles" },
+                { text: "Les politiques de remboursement ou de report seront communiquées au moment de la réservation" },
+              ],
+            },
+            { kind: "h3", text: "Code de conduite" },
+            { kind: "p", text: "Tous les utilisateurs doivent respecter le code de conduite suivant :" },
+            {
+              kind: "ul",
+              items: [
+                { label: "Respect :", text: "Traitez tous les joueurs, le personnel et les membres de la communauté avec respect et dignité" },
+                { label: "Inclusivité :", text: "Accueillez les joueurs de tous niveaux, âges et origines" },
+                { label: "Esprit sportif :", text: "Faites preuve d'un bon esprit sportif et de fair-play en tout temps" },
+                { label: "Aucune discrimination :", text: "Tolérance zéro pour la discrimination, le harcèlement ou les comportements d'exclusion" },
+                { label: "Aucune violence :", text: "La violence physique, les menaces ou les comportements agressifs sont strictement interdits" },
+                { label: "Ni drogue ni alcool :", text: "L'usage de substances illégales ou d'alcool dans l'enceinte du terrain est interdit" },
+                { label: "Langage approprié :", text: "Utilisez un langage respectueux et évitez les grossièretés ou les propos offensants" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Exigences d'inscription",
+          blocks: [
+            { kind: "h3", text: "Inscription des joueurs" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Tous les joueurs sont encouragés à s'inscrire via la procédure d'inscription officielle" },
+                { text: "L'inscription nous aide à comprendre notre communauté et à vous tenir informé des événements" },
+                { text: "Vous devez fournir des informations exactes et complètes lors de l'inscription" },
+                { text: "Les mineurs (moins de 18 ans) doivent avoir le consentement d'un parent ou tuteur pour s'inscrire" },
+                { text: "L'inscription est gratuite et ouverte à tous les niveaux" },
+              ],
+            },
+            { kind: "h3", text: "Responsabilité du compte" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Vous êtes responsable de la confidentialité de tout identifiant de compte" },
+                { text: "Vous êtes responsable de toutes les activités effectuées sous votre compte" },
+                { text: "Vous devez nous informer immédiatement de toute utilisation non autorisée de votre compte" },
+                { text: "Nous nous réservons le droit de suspendre ou de résilier les comptes qui enfreignent ces Conditions" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Responsabilité et avertissements",
+          blocks: [
+            { kind: "callout", label: "Acceptation du risque", text: "Le basket-ball et les activités physiques comportent des risques de blessure inhérents. En utilisant le terrain, vous reconnaissez et acceptez tous les risques associés à la participation à des activités de basket-ball." },
+            { kind: "h3", text: "Limitation de responsabilité" },
+            { kind: "p", text: "Dans toute la mesure permise par la loi :" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Madina Basketball, ses organisateurs, bénévoles et partenaires ne sauraient être tenus responsables des blessures, dommages ou pertes résultant de l'utilisation du terrain ou de la participation aux activités" },
+                { text: "Nous ne sommes pas responsables des biens personnels perdus, volés ou endommagés" },
+                { text: "Nous ne garantissons pas la disponibilité du terrain ou de l'équipement à tout moment" },
+                { text: "Nous nous réservons le droit de fermer le terrain pour entretien, événements ou raisons de sécurité" },
+              ],
+            },
+            { kind: "h3", text: "État de santé" },
+            { kind: "p", text: "Si vous avez des problèmes ou des préoccupations de santé, veuillez consulter un professionnel de santé avant de participer à des activités de basket-ball. Il vous incombe de vous assurer que vous êtes physiquement apte à participer en toute sécurité." },
+          ],
+        },
+        {
+          heading: "Propriété intellectuelle",
+          blocks: [
+            { kind: "p", text: "Tout le contenu du site de Madina Basketball, y compris les textes, graphiques, logos, images et logiciels, est la propriété de Madina Basketball ou de ses fournisseurs de contenu et est protégé par le droit d'auteur et d'autres lois sur la propriété intellectuelle." },
+            { kind: "p", text: "Vous ne pouvez pas reproduire, distribuer, modifier ou créer des œuvres dérivées à partir de tout contenu du site sans l'autorisation écrite préalable de Madina Basketball." },
+          ],
+        },
+        {
+          heading: "Activités interdites",
+          blocks: [
+            { kind: "p", text: "Les activités suivantes sont strictement interdites :" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Vandalisme, graffiti ou dommage intentionnel aux installations ou équipements du terrain" },
+                { text: "Utilisation du terrain pour des activités illégales" },
+                { text: "Harcèlement, discrimination ou comportement menaçant envers d'autres utilisateurs" },
+                { text: "Activités commerciales ou sollicitations non autorisées" },
+                { text: "Interférence avec le fonctionnement du terrain ou le plaisir des autres utilisateurs" },
+                { text: "Tentative d'accès non autorisé aux systèmes ou comptes d'administration" },
+                { text: "Publication d'informations fausses, trompeuses ou diffamatoires" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Résiliation",
+          blocks: [
+            { kind: "p", text: "Nous nous réservons le droit de suspendre ou de résilier votre accès au terrain et aux services, avec ou sans préavis, pour toute violation de ces Conditions ou pour toute autre raison que nous jugeons nécessaire pour protéger la sécurité et l'intégrité de l'installation et de la communauté." },
+            { kind: "p", text: "À la résiliation, votre droit d'utiliser le terrain et les services cessera immédiatement. Nous pouvons également supprimer toute information ou contenu associé à votre compte." },
+          ],
+        },
+        {
+          heading: "Modifications des conditions",
+          blocks: [
+            { kind: "p", text: "Nous nous réservons le droit de modifier ces Conditions à tout moment. Nous informerons les utilisateurs de tout changement important en publiant les Conditions mises à jour sur cette page et en mettant à jour la date de « dernière mise à jour ». Votre utilisation continue du terrain et des services après de telles modifications constitue votre acceptation des Conditions mises à jour." },
+          ],
+        },
+        {
+          heading: "Résolution des litiges",
+          blocks: [
+            { kind: "p", text: "En cas de litige découlant de ou lié à ces Conditions ou à votre utilisation du terrain :" },
+            {
+              kind: "ul",
+              items: [
+                { text: "Nous vous encourageons à nous contacter d'abord pour tenter de résoudre le litige à l'amiable" },
+                { text: "Si un litige ne peut être résolu par communication directe, il relèvera de la compétence exclusive des tribunaux du Ghana" },
+                { text: "Ces Conditions sont régies et interprétées conformément aux lois du Ghana" },
+              ],
+            },
+          ],
+        },
+        {
+          heading: "Divisibilité",
+          blocks: [
+            { kind: "p", text: "Si une disposition de ces Conditions est jugée invalide, illégale ou inapplicable, les dispositions restantes demeureront pleinement en vigueur." },
+          ],
+        },
+      ],
+      contactHeading: "Questions sur ces conditions",
+      contactIntro: "Si vous avez des questions sur ces conditions d'utilisation, veuillez nous contacter :",
+      emailLabel: "E-mail",
+      whatsappLabel: "WhatsApp",
+      addressLabel: "Emplacement",
+      address: "Libya Quarters, Madina, Accra, Ghana",
+      footerNote: "En utilisant le terrain, le site ou les services de Madina Basketball, vous reconnaissez avoir lu, compris et accepté d'être lié par ces conditions d'utilisation.",
+    },
+  },
 };
 
 export default fr;
