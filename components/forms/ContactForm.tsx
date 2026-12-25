@@ -24,7 +24,7 @@ export default function ContactForm() {
   const { t } = useI18n();
   const tf = t.forms.contact;
   const tc = t.forms.common;
-  const tone = "dark" as const;
+  const tone = "light" as const;
   const styles = toneClasses(tone);
   const startedAt = useRef(Date.now());
   const [website, setWebsite] = useState("");

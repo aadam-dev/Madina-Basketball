@@ -116,9 +116,7 @@ export default function Contact() {
           <p className="text-white/50 text-sm leading-relaxed mb-8">
             {tp.messageText}
           </p>
-          <div className="bg-[#111] border border-white/8 rounded-2xl p-6 sm:p-8">
-            <ContactForm />
-          </div>
+          <ContactForm />
         </div>
       </section>
 

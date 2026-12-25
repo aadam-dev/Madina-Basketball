@@ -32,7 +32,7 @@ import {
 } from "./controls";
 import { FormShell } from "./FormShell";
 
-const tone = "dark" as const;
+const tone = "light" as const;
 
 type Child = {
   child_name: string;

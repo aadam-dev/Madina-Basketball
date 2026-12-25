@@ -35,9 +35,7 @@ export default function SupportPage({
       </section>
       <section className="py-12 sm:py-16">
         <div className="container mx-auto px-6 lg:px-8 max-w-2xl">
-          <div className="bg-[#111] border border-white/8 rounded-2xl p-6 sm:p-8">
-            <SupportForm initialLighting={searchParams.focus === "lighting"} />
-          </div>
+          <SupportForm initialLighting={searchParams.focus === "lighting"} />
         </div>
       </section>
     </div>
