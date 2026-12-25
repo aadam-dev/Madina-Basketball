@@ -10,6 +10,8 @@ import {
   type ConsentKey,
 } from "@/lib/forms/policies";
 import { fieldErrors, roleApplicationSchema } from "@/lib/forms/schemas";
+import { useI18n } from "@/lib/i18n/client";
+import { localizeErrors } from "@/lib/forms/localizeErrors";
 import {
   ChoiceList,
   ConsentGroup,
@@ -26,22 +28,15 @@ import { FormShell } from "./FormShell";
 
 type Role = "volunteer" | "coach" | "management";
 
-const ROLE_COPY: Record<Role, { title: string; subtitle: string }> = {
-  volunteer: {
-    title: "Volunteer",
-    subtitle: "Help with coaching support, admin, events, or media.",
-  },
-  coach: {
-    title: "Coach / trainer",
-    subtitle: "Share your experience and when you can take sessions.",
-  },
-  management: {
-    title: "Management",
-    subtitle: "Help run the court week to week.",
-  },
-};
-
 export default function RoleApplicationForm({ role }: { role: Role }) {
+  const { t } = useI18n();
+  const tf = t.forms.role;
+  const tc = t.forms.common;
+  const ROLE_COPY: Record<Role, { title: string; subtitle: string }> = {
+    volunteer: { title: tf.volunteerTitle, subtitle: tf.volunteerSubtitle },
+    coach: { title: tf.coachTitle, subtitle: tf.coachSubtitle },
+    management: { title: tf.managementTitle, subtitle: tf.managementSubtitle },
+  };
   const tone = "light" as const;
   const styles = toneClasses(tone);
   const startedAt = useRef(Date.now());
@@ -88,7 +83,7 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
     };
     const parsed = roleApplicationSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
+      setErrors(localizeErrors(t.forms.errors, fieldErrors(parsed.error)));
       return;
     }
     setPending(true);
@@ -100,13 +95,13 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
       });
       const data = await response.json();
       if (!response.ok) {
-        setErrors(data.fieldErrors || {});
-        setFormError(data.error || "We could not save your application.");
+        setErrors(localizeErrors(t.forms.errors, data.fieldErrors || {}));
+        setFormError(data.error || tf.saveError);
         return;
       }
       setDone(true);
     } catch {
-      setFormError("We could not reach the server. Try again, or message us on WhatsApp.");
+      setFormError(tc.serverUnreachable);
     } finally {
       setPending(false);
     }
@@ -116,11 +111,11 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
 
   if (done) {
     return (
-      <FormShell tone={tone} title="Application received" subtitle="The team will follow up.">
+      <FormShell tone={tone} title={tf.successTitle} subtitle={tf.successSubtitle}>
         <SuccessPanel
           tone={tone}
-          title="Application received"
-          body="We have your details. Someone from the court will reply if there is a fit."
+          title={tf.successTitle}
+          body={tf.successBody}
         />
       </FormShell>
     );
@@ -143,7 +138,7 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
           value={website}
           onChange={(event) => setWebsite(event.target.value)}
         />
-        <Field tone={tone} label="Full name" htmlFor="full_name" required error={errors.full_name}>
+        <Field tone={tone} label={tc.fullName} htmlFor="full_name" required error={errors.full_name}>
           <TextInput
             tone={tone}
             id="full_name"
@@ -151,17 +146,17 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
             onChange={(event) => set("full_name", event.target.value)}
           />
         </Field>
-        <Field tone={tone} label="Phone" htmlFor="phone" required error={errors.phone}>
+        <Field tone={tone} label={tc.phone} htmlFor="phone" required error={errors.phone}>
           <TextInput
             tone={tone}
             id="phone"
             inputMode="tel"
-            placeholder="024 000 0000"
+            placeholder={tc.phonePlaceholder}
             value={form.phone}
             onChange={(event) => set("phone", event.target.value)}
           />
         </Field>
-        <Field tone={tone} label="Email" htmlFor="email" error={errors.email}>
+        <Field tone={tone} label={tc.email} htmlFor="email" error={errors.email}>
           <TextInput
             tone={tone}
             id="email"
@@ -170,18 +165,18 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
             onChange={(event) => set("email", event.target.value)}
           />
         </Field>
-        <Field tone={tone} label="Area" htmlFor="area" error={errors.area}>
+        <Field tone={tone} label={t.forms.register.area} htmlFor="area" error={errors.area}>
           <SelectInput tone={tone} id="area" value={form.area} onChange={(event) => set("area", event.target.value)}>
-            <option value="">Optional</option>
+            <option value="">{tf.areaOptional}</option>
             {AREAS.map((area) => (
               <option key={area} value={area}>
-                {area}
+                {t.forms.labels.areas[area] ?? area}
               </option>
             ))}
           </SelectInput>
         </Field>
         {form.area === "Other" ? (
-          <Field tone={tone} label="Which area?" htmlFor="area_other" required error={errors.area_other}>
+          <Field tone={tone} label={tf.whichArea} htmlFor="area_other" required error={errors.area_other}>
             <TextInput
               tone={tone}
               id="area_other"
@@ -193,8 +188,8 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
 
         {role === "volunteer" ? (
           <>
-            <Guide tone={tone}>Pick every area you can help with. Match-day support and quiet admin both count.</Guide>
-            <Field tone={tone} label="How you can help" required error={errors.volunteer_help}>
+            <Guide tone={tone}>{tf.volunteerGuide}</Guide>
+            <Field tone={tone} label={tf.helpHow} required error={errors.volunteer_help}>
               <ChoiceList
                 tone={tone}
                 multiple
@@ -202,20 +197,20 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
                 onChange={(value) => set("volunteer_help", value as string[])}
                 options={VOLUNTEER_HELP.map((item) => ({
                   value: item,
-                  label: item === "admin" ? "Administration" : item[0].toUpperCase() + item.slice(1),
+                  label: t.forms.labels.volunteerHelp[item] ?? item,
                 }))}
               />
             </Field>
             <Field
               tone={tone}
-              label="Availability"
+              label={tf.availability}
               htmlFor="volunteer_availability"
               error={errors.volunteer_availability}
             >
               <TextInput
                 tone={tone}
                 id="volunteer_availability"
-                placeholder="Evenings, weekends…"
+                placeholder={tf.availabilityPlaceholder}
                 value={form.volunteer_availability}
                 onChange={(event) => set("volunteer_availability", event.target.value)}
               />
@@ -225,13 +220,10 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
 
         {role === "coach" ? (
           <>
-            <Guide tone={tone}>
-              A short note on experience is enough. Formal certificates help, but they are not required to start the
-              conversation.
-            </Guide>
+            <Guide tone={tone}>{tf.coachGuide}</Guide>
             <Field
               tone={tone}
-              label="Coaching or training experience"
+              label={tf.coachExperience}
               htmlFor="coaching_experience"
               required
               error={errors.coaching_experience}
@@ -243,22 +235,19 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
                 onChange={(event) => set("coaching_experience", event.target.value)}
               />
             </Field>
-            <Field tone={tone} label="When can you coach?" required error={errors.sessions_available}>
+            <Field tone={tone} label={tf.whenCoach} required error={errors.sessions_available}>
               <ChoiceList
                 tone={tone}
                 value={form.sessions_available}
                 onChange={(value) => set("sessions_available", value as string)}
                 options={COACH_SESSIONS.map((item) => ({
                   value: item,
-                  label: item
-                    .split("_")
-                    .map((part) => part[0].toUpperCase() + part.slice(1))
-                    .join(" "),
+                  label: t.forms.labels.coachSessions[item] ?? item,
                 }))}
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field tone={tone} label="Reference name" htmlFor="reference_name" error={errors.reference_name}>
+              <Field tone={tone} label={tf.referenceName} htmlFor="reference_name" error={errors.reference_name}>
                 <TextInput
                   tone={tone}
                   id="reference_name"
@@ -266,7 +255,7 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
                   onChange={(event) => set("reference_name", event.target.value)}
                 />
               </Field>
-              <Field tone={tone} label="Reference phone" htmlFor="reference_phone" error={errors.reference_phone}>
+              <Field tone={tone} label={tf.referencePhone} htmlFor="reference_phone" error={errors.reference_phone}>
                 <TextInput
                   tone={tone}
                   id="reference_phone"
@@ -281,8 +270,8 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
 
         {role === "management" ? (
           <>
-            <Guide tone={tone}>Management here means running the court with the community, not a paid office job.</Guide>
-            <Field tone={tone} label="Where can you help?" required error={errors.management_areas}>
+            <Guide tone={tone}>{tf.mgmtGuide}</Guide>
+            <Field tone={tone} label={tf.whereHelp} required error={errors.management_areas}>
               <ChoiceList
                 tone={tone}
                 multiple
@@ -290,21 +279,21 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
                 onChange={(value) => set("management_areas", value as string[])}
                 options={MANAGEMENT_AREAS.map((item) => ({
                   value: item,
-                  label: item === "comms" ? "Communications" : item[0].toUpperCase() + item.slice(1),
+                  label: t.forms.labels.managementAreas[item] ?? item,
                 }))}
               />
             </Field>
             <Field
               tone={tone}
-              label="Weekly commitment"
+              label={tf.weeklyCommitment}
               htmlFor="weekly_commitment"
               error={errors.weekly_commitment}
-              hint="Optional. A rough number of hours helps us plan."
+              hint={tf.weeklyHint}
             >
               <TextInput
                 tone={tone}
                 id="weekly_commitment"
-                placeholder="e.g. 4 hours on weekends"
+                placeholder={tf.weeklyPlaceholder}
                 value={form.weekly_commitment}
                 onChange={(event) => set("weekly_commitment", event.target.value)}
               />
@@ -312,7 +301,7 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
           </>
         ) : null}
 
-        <Field tone={tone} label="Anything else?" htmlFor="message" error={errors.message}>
+        <Field tone={tone} label={tf.anythingElse} htmlFor="message" error={errors.message}>
           <TextArea
             tone={tone}
             id="message"
@@ -326,17 +315,17 @@ export default function RoleApplicationForm({ role }: { role: Role }) {
           value={form.consents}
           onChange={(key, accepted) => set("consents", { ...form.consents, [key]: accepted })}
           items={[
-            { key: "rules", required: true, sentence: "I agree to the court rules and code of conduct." },
+            { key: "rules", required: true, sentence: tf.consentRules },
             {
               key: "privacy",
               required: true,
-              sentence: "I understand this application is stored so the team can reply. It is not published.",
+              sentence: tf.consentPrivacy,
             },
           ]}
         />
         {formError ? <FormBanner tone={tone} message={formError} /> : null}
         <button type="submit" className={styles.button} disabled={pending}>
-          {pending ? "Sending…" : "Submit application"}
+          {pending ? tc.sending : tf.submit}
         </button>
       </form>
     </FormShell>

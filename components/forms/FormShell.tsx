@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { Tone } from "./controls";
 import { StepProgress } from "./controls";
+import { useI18n } from "@/lib/i18n/client";
 
 export function FormShell({
   tone,
@@ -19,6 +20,7 @@ export function FormShell({
   activeStep?: number;
   children: ReactNode;
 }) {
+  const { t } = useI18n();
   const shell = tone === "dark" ? "form-shell-dark" : "form-shell-light";
   const titleColor = tone === "dark" ? "text-white" : "text-slate-950";
   const subColor = tone === "dark" ? "text-white/55" : "text-slate-600";
@@ -47,7 +49,7 @@ export function FormShell({
       </div>
 
       <div className="relative z-10">
-        <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#ff6b35]">Madina Court</p>
+        <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#ff6b35]">{t.forms.common.brand}</p>
         <h3 className={`text-balance text-2xl font-black tracking-tight sm:text-[1.75rem] ${titleColor}`}>{title}</h3>
         {subtitle ? <p className={`mt-1.5 max-w-xl text-pretty text-sm leading-relaxed ${subColor}`}>{subtitle}</p> : null}
 

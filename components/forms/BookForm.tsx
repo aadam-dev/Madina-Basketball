@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { isWithinNextDay } from "@/lib/forms/phone";
 import { BOOKING_PURPOSES, DURATIONS, POLICY_VERSION, TIME_SLOTS } from "@/lib/forms/policies";
 import { bookingSchema, fieldErrors } from "@/lib/forms/schemas";
+import { useI18n } from "@/lib/i18n/client";
+import { localizeErrors } from "@/lib/forms/localizeErrors";
 import {
   ChoiceList,
   ConsentGroup,
@@ -18,6 +20,9 @@ import {
 import { FormShell } from "./FormShell";
 
 export default function BookForm() {
+  const { t } = useI18n();
+  const tf = t.forms.book;
+  const tc = t.forms.common;
   const tone = "light" as const;
   const styles = toneClasses(tone);
   const startedAt = useRef(Date.now());
@@ -67,7 +72,7 @@ export default function BookForm() {
     };
     const parsed = bookingSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
+      setErrors(localizeErrors(t.forms.errors, fieldErrors(parsed.error)));
       return;
     }
     setPending(true);
@@ -79,13 +84,13 @@ export default function BookForm() {
       });
       const data = await response.json();
       if (!response.ok) {
-        setErrors(data.fieldErrors || {});
-        setFormError(data.error || "We could not save this booking.");
+        setErrors(localizeErrors(t.forms.errors, data.fieldErrors || {}));
+        setFormError(data.error || tf.saveError);
         return;
       }
       setDone(true);
     } catch {
-      setFormError("We could not reach the server. Try again, or message us on WhatsApp.");
+      setFormError(tc.serverUnreachable);
     } finally {
       setPending(false);
     }
@@ -93,11 +98,11 @@ export default function BookForm() {
 
   if (done) {
     return (
-      <FormShell tone={tone} title="Request received" subtitle="We will confirm the slot.">
+      <FormShell tone={tone} title={tf.successTitle} subtitle={tf.successSubtitle}>
         <SuccessPanel
           tone={tone}
-          title="Request received"
-          body="We have the booking request. The team will confirm the slot and share payment details. This is not a confirmed booking yet."
+          title={tf.successTitle}
+          body={tf.successBody}
         />
       </FormShell>
     );
@@ -106,7 +111,7 @@ export default function BookForm() {
   const soon = form.booking_date ? isWithinNextDay(form.booking_date) : false;
 
   return (
-    <FormShell tone={tone} title="Book the court" subtitle="Request a slot for training, a match, or an event.">
+    <FormShell tone={tone} title={tf.title} subtitle={tf.subtitle}>
     <form
       className="grid gap-4"
       onSubmit={(event) => {
@@ -115,37 +120,37 @@ export default function BookForm() {
       }}
     >
       <input className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(event) => setWebsite(event.target.value)} />
-      <Field tone={tone} label="Name" htmlFor="name" required error={errors.name}>
+      <Field tone={tone} label={tc.name} htmlFor="name" required error={errors.name}>
         <TextInput tone={tone} id="name" value={form.name} onChange={(event) => set("name", event.target.value)} />
       </Field>
-      <Field tone={tone} label="Phone" htmlFor="phone" required error={errors.phone}>
-        <TextInput tone={tone} id="phone" inputMode="tel" placeholder="024 000 0000" value={form.phone} onChange={(event) => set("phone", event.target.value)} />
+      <Field tone={tone} label={tc.phone} htmlFor="phone" required error={errors.phone}>
+        <TextInput tone={tone} id="phone" inputMode="tel" placeholder={tc.phonePlaceholder} value={form.phone} onChange={(event) => set("phone", event.target.value)} />
       </Field>
-      <Field tone={tone} label="Email" htmlFor="email" error={errors.email}>
+      <Field tone={tone} label={tc.email} htmlFor="email" error={errors.email}>
         <TextInput tone={tone} id="email" type="email" value={form.email} onChange={(event) => set("email", event.target.value)} />
       </Field>
-      <Field tone={tone} label="Organisation or team" htmlFor="organisation" error={errors.organisation}>
+      <Field tone={tone} label={tf.organisation} htmlFor="organisation" error={errors.organisation}>
         <TextInput tone={tone} id="organisation" value={form.organisation} onChange={(event) => set("organisation", event.target.value)} />
       </Field>
-      <Field tone={tone} label="Date" htmlFor="booking_date" required error={errors.booking_date}>
+      <Field tone={tone} label={tf.date} htmlFor="booking_date" required error={errors.booking_date}>
         <TextInput tone={tone} id="booking_date" type="date" value={form.booking_date} onChange={(event) => set("booking_date", event.target.value)} />
       </Field>
       {soon ? (
-        <Guide tone={tone}>Slots are normally requested 24–48 hours ahead. You can still send this request.</Guide>
+        <Guide tone={tone}>{tf.soonGuide}</Guide>
       ) : null}
-      <Field tone={tone} label="Time slot" required error={errors.time_slot}>
-        <ChoiceList tone={tone} value={form.time_slot} onChange={(value) => set("time_slot", value as string)} options={TIME_SLOTS.map((slot) => ({ value: slot, label: slot }))} />
+      <Field tone={tone} label={tf.timeSlot} required error={errors.time_slot}>
+        <ChoiceList tone={tone} value={form.time_slot} onChange={(value) => set("time_slot", value as string)} options={TIME_SLOTS.map((slot) => ({ value: slot, label: t.forms.labels.timeSlots[slot] ?? slot }))} />
       </Field>
-      <Field tone={tone} label="Duration" required error={errors.duration}>
-        <ChoiceList tone={tone} value={form.duration} onChange={(value) => set("duration", value as string)} options={DURATIONS.map((item) => ({ value: item, label: item }))} />
+      <Field tone={tone} label={tf.duration} required error={errors.duration}>
+        <ChoiceList tone={tone} value={form.duration} onChange={(value) => set("duration", value as string)} options={DURATIONS.map((item) => ({ value: item, label: t.forms.labels.durations[item] ?? item }))} />
       </Field>
-      <Field tone={tone} label="Purpose" required error={errors.purpose}>
-        <ChoiceList tone={tone} value={form.purpose} onChange={(value) => set("purpose", value as string)} options={BOOKING_PURPOSES.map((item) => ({ value: item, label: item }))} />
+      <Field tone={tone} label={tf.purpose} required error={errors.purpose}>
+        <ChoiceList tone={tone} value={form.purpose} onChange={(value) => set("purpose", value as string)} options={BOOKING_PURPOSES.map((item) => ({ value: item, label: t.forms.labels.purposes[item] ?? item }))} />
       </Field>
-      <Field tone={tone} label="Number of participants" htmlFor="participants" required error={errors.participants}>
+      <Field tone={tone} label={tf.participants} htmlFor="participants" required error={errors.participants}>
         <TextInput tone={tone} id="participants" type="number" min={1} value={form.participants} onChange={(event) => set("participants", event.target.value)} />
       </Field>
-      <Field tone={tone} label="Additional details" htmlFor="details" error={errors.details}>
+      <Field tone={tone} label={tf.details} htmlFor="details" error={errors.details}>
         <TextArea tone={tone} id="details" value={form.details} onChange={(event) => set("details", event.target.value)} />
       </Field>
       <ConsentGroup
@@ -157,13 +162,13 @@ export default function BookForm() {
           if (key === "privacy") set("privacy", accepted);
         }}
         items={[
-          { key: "rules", required: true, sentence: "I agree to the court rules, including care of the court and cancellation notice." },
-          { key: "privacy", required: true, sentence: "I understand my name and phone are used to confirm this slot. Court-use totals may appear without my contact details." },
+          { key: "rules", required: true, sentence: tf.consentRules },
+          { key: "privacy", required: true, sentence: tf.consentPrivacy },
         ]}
       />
       {formError ? <FormBanner tone={tone} message={formError} /> : null}
       <button type="submit" className={styles.button} disabled={pending}>
-        {pending ? "Sending…" : "Request this slot"}
+        {pending ? tc.sending : tf.submit}
       </button>
     </form>
     </FormShell>

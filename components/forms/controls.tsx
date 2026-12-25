@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { CONSENT_COPY, type ConsentKey } from "@/lib/forms/policies";
+import { useI18n } from "@/lib/i18n/client";
 
 export type Tone = "light" | "dark";
 
@@ -248,10 +249,12 @@ export function ConsentGroup({
   errors: Record<string, string>;
   preface?: string;
 }) {
+  const { t } = useI18n();
   const styles = toneClasses(tone);
   const dark = tone === "dark";
   const [open, setOpen] = useState<ConsentKey | null>(null);
-  const copy = open ? CONSENT_COPY[open] : null;
+  const copy = open ? t.forms.consent[open] : null;
+  const hrefCopy = open ? CONSENT_COPY[open] : null;
 
   return (
     <div className="space-y-3">
@@ -296,10 +299,10 @@ export function ConsentGroup({
                     }
                   }}
                 >
-                  Read
+                  {t.forms.common.read}
                 </span>
                 {item.required ? null : (
-                  <span className={dark ? "text-white/40" : "text-slate-400"}> · Optional</span>
+                  <span className={dark ? "text-white/40" : "text-slate-400"}> · {t.forms.common.optional}</span>
                 )}
               </span>
             </button>
@@ -321,11 +324,11 @@ export function ConsentGroup({
             </h3>
             <p className="mb-4 text-sm leading-relaxed opacity-80">{copy.summary}</p>
             <div className="flex flex-wrap gap-3">
-              <a href={copy.href} target="_blank" rel="noopener noreferrer" className={styles.button}>
-                Open full page
+              <a href={hrefCopy?.href} target="_blank" rel="noopener noreferrer" className={styles.button}>
+                {t.forms.common.openFullPage}
               </a>
               <button type="button" className={styles.secondary} onClick={() => setOpen(null)}>
-                Close
+                {t.forms.common.close}
               </button>
             </div>
           </div>
@@ -385,13 +388,14 @@ export function StepProgress({
   steps: string[];
   activeStep: number;
 }) {
+  const { t } = useI18n();
   const dark = tone === "dark";
   const pct = ((activeStep + 1) / steps.length) * 100;
   return (
     <div className="mt-6">
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${dark ? "text-white/40" : "text-slate-400"}`}>
-          Step {activeStep + 1} of {steps.length}
+          {t.forms.common.stepOf.replace("{step}", String(activeStep + 1)).replace("{total}", String(steps.length))}
         </p>
         <p className={`text-sm font-semibold ${dark ? "text-white/70" : "text-slate-700"}`}>{steps[activeStep]}</p>
       </div>

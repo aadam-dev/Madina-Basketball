@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { CONTACT_METHODS, CONTACT_SUBJECTS, POLICY_VERSION } from "@/lib/forms/policies";
 import { contactSchema, fieldErrors } from "@/lib/forms/schemas";
+import { useI18n } from "@/lib/i18n/client";
+import { localizeErrors } from "@/lib/forms/localizeErrors";
 import {
   ChoiceList,
   ConsentGroup,
@@ -19,6 +21,9 @@ import {
 import { FormShell } from "./FormShell";
 
 export default function ContactForm() {
+  const { t } = useI18n();
+  const tf = t.forms.contact;
+  const tc = t.forms.common;
   const tone = "dark" as const;
   const styles = toneClasses(tone);
   const startedAt = useRef(Date.now());
@@ -52,7 +57,7 @@ export default function ContactForm() {
     };
     const parsed = contactSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
+      setErrors(localizeErrors(t.forms.errors, fieldErrors(parsed.error)));
       return;
     }
     setPending(true);
@@ -64,13 +69,13 @@ export default function ContactForm() {
       });
       const data = await response.json();
       if (!response.ok) {
-        setErrors(data.fieldErrors || {});
-        setFormError(data.error || "We could not send that message.");
+        setErrors(localizeErrors(t.forms.errors, data.fieldErrors || {}));
+        setFormError(data.error || tf.saveError);
         return;
       }
       setDone(true);
     } catch {
-      setFormError("We could not reach the server. Try again, or message us on WhatsApp.");
+      setFormError(tc.serverUnreachable);
     } finally {
       setPending(false);
     }
@@ -78,18 +83,18 @@ export default function ContactForm() {
 
   if (done) {
     return (
-      <FormShell tone={tone} title="Message received" subtitle="We will reply.">
+      <FormShell tone={tone} title={tf.successTitle} subtitle={tf.successSubtitle}>
         <SuccessPanel
           tone={tone}
-          title="Message received"
-          body="We have it. The team will reply by the method you chose."
+          title={tf.successTitle}
+          body={tf.successBody}
         />
       </FormShell>
     );
   }
 
   return (
-    <FormShell tone={tone} title="Send a message" subtitle="Questions, press, events, and complaints land here.">
+    <FormShell tone={tone} title={tf.title} subtitle={tf.subtitle}>
       <form
         className="grid gap-4"
         onSubmit={(event) => {
@@ -105,20 +110,20 @@ export default function ContactForm() {
           value={website}
           onChange={(event) => setWebsite(event.target.value)}
         />
-        <Field tone={tone} label="Name" htmlFor="name" required error={errors.name}>
+        <Field tone={tone} label={tc.name} htmlFor="name" required error={errors.name}>
           <TextInput tone={tone} id="name" value={form.name} onChange={(event) => set("name", event.target.value)} />
         </Field>
-        <Field tone={tone} label="Phone" htmlFor="phone" required error={errors.phone}>
+        <Field tone={tone} label={tc.phone} htmlFor="phone" required error={errors.phone}>
           <TextInput
             tone={tone}
             id="phone"
             inputMode="tel"
-            placeholder="024 000 0000"
+            placeholder={tc.phonePlaceholder}
             value={form.phone}
             onChange={(event) => set("phone", event.target.value)}
           />
         </Field>
-        <Field tone={tone} label="Subject" htmlFor="subject" required error={errors.subject}>
+        <Field tone={tone} label={tf.subject} htmlFor="subject" required error={errors.subject}>
           <SelectInput
             tone={tone}
             id="subject"
@@ -137,22 +142,22 @@ export default function ContactForm() {
               set("subject", value);
             }}
           >
-            <option value="">Choose</option>
+            <option value="">{tc.choose}</option>
             {CONTACT_SUBJECTS.map((subject) => (
               <option key={subject} value={subject}>
-                {subject}
+                {t.forms.labels.subjects[subject] ?? subject}
               </option>
             ))}
-            <option value="volunteer">Volunteering / Join the team</option>
-            <option value="partnership">Partnership/Sponsorship</option>
+            <option value="volunteer">{tf.subjectVolunteer}</option>
+            <option value="partnership">{tf.subjectPartnership}</option>
           </SelectInput>
         </Field>
 
         {branch === "partnership" ? (
           <Guide tone={tone}>
-            Sponsorship and gifts have their own form, so we can account for what arrives.{" "}
+            {tf.guidePartnership}{" "}
             <Link href="/support" className={styles.link}>
-              Open the support invitation
+              {tf.linkSupport}
             </Link>
             .
           </Guide>
@@ -160,9 +165,9 @@ export default function ContactForm() {
 
         {branch === "volunteer" ? (
           <Guide tone={tone}>
-            Volunteers, coaches, and management join through one form so we can keep roles clear.{" "}
+            {tf.guideVolunteer}{" "}
             <Link href="/join" className={styles.link}>
-              Open Join the court
+              {tf.linkJoin}
             </Link>
             .
           </Guide>
@@ -170,7 +175,7 @@ export default function ContactForm() {
 
         {branch === "form" ? (
           <>
-            <Field tone={tone} label="Email" htmlFor="email" error={errors.email} hint="Required if you want a reply by email.">
+            <Field tone={tone} label={tc.email} htmlFor="email" error={errors.email} hint={tf.emailHint}>
               <TextInput
                 tone={tone}
                 id="email"
@@ -179,15 +184,15 @@ export default function ContactForm() {
                 onChange={(event) => set("email", event.target.value)}
               />
             </Field>
-            <Field tone={tone} label="How should we reply?" required error={errors.preferred_method}>
+            <Field tone={tone} label={tf.replyHow} required error={errors.preferred_method}>
               <ChoiceList
                 tone={tone}
                 value={form.preferred_method}
                 onChange={(value) => set("preferred_method", value as string)}
-                options={CONTACT_METHODS.map((method) => ({ value: method, label: method }))}
+                options={CONTACT_METHODS.map((method) => ({ value: method, label: t.forms.labels.methods[method] ?? method }))}
               />
             </Field>
-            <Field tone={tone} label="Message" htmlFor="message" required error={errors.message}>
+            <Field tone={tone} label={tc.message} htmlFor="message" required error={errors.message}>
               <TextArea
                 tone={tone}
                 id="message"
@@ -204,14 +209,13 @@ export default function ContactForm() {
                 {
                   key: "privacy",
                   required: true,
-                  sentence:
-                    "I understand this message is stored so the team can reply. It is not added to player impact reports.",
+                  sentence: tf.consentPrivacy,
                 },
               ]}
             />
             {formError ? <FormBanner tone={tone} message={formError} /> : null}
             <button type="submit" className={styles.button} disabled={pending}>
-              {pending ? "Sending…" : "Send message"}
+              {pending ? tc.sending : tf.submit}
             </button>
           </>
         ) : null}

@@ -15,6 +15,8 @@ import {
   POLICY_VERSION,
 } from "@/lib/forms/policies";
 import { fieldErrors, kidsEnrollmentSchema } from "@/lib/forms/schemas";
+import { useI18n } from "@/lib/i18n/client";
+import { localizeErrors } from "@/lib/forms/localizeErrors";
 import {
   ChoiceList,
   ConsentGroup,
@@ -50,24 +52,24 @@ const emptyChild = (): Child => ({
   medical_notes: "",
 });
 
-const RELATIONSHIP_OPTIONS = [
-  { value: "parent", label: "Parent" },
-  { value: "guardian", label: "Guardian" },
-  { value: "sibling", label: "Older sibling" },
-  { value: "other", label: "Other family" },
-];
-
-const HEARD_LABELS: Record<(typeof HEARD_FROM)[number], string> = {
-  friend: "Another parent or friend",
-  social: "Social media",
-  event: "At a court event",
-  school: "School",
-  other: "Other",
-};
-
-const STEPS = ["Your child", "You", "Sessions", "Agree"];
-
 export default function KidsEnrollForm() {
+  const { t } = useI18n();
+  const tf = t.forms.kids;
+  const tc = t.forms.common;
+  const RELATIONSHIP_OPTIONS = [
+    { value: "parent", label: tf.relParent },
+    { value: "guardian", label: tf.relGuardian },
+    { value: "sibling", label: tf.relSibling },
+    { value: "other", label: tf.relOther },
+  ];
+  const HEARD_LABELS: Record<(typeof HEARD_FROM)[number], string> = {
+    friend: tf.heardFriend,
+    social: tf.heardSocial,
+    event: tf.heardEvent,
+    school: tf.heardSchool,
+    other: tf.heardOther,
+  };
+  const STEPS = tf.steps;
   const styles = toneClasses(tone);
   const startedAt = useRef(Date.now());
   const top = useRef<HTMLDivElement>(null);
@@ -135,7 +137,7 @@ export default function KidsEnrollForm() {
       }
     }
     if (Object.keys(flat).some((key) => key.startsWith("child_"))) delete flat.children;
-    return flat;
+    return localizeErrors(t.forms.errors, flat);
   }
 
   const STEP_FIELDS: ((key: string) => boolean)[] = [
@@ -172,14 +174,14 @@ export default function KidsEnrollForm() {
       });
       const data = await response.json();
       if (!response.ok) {
-        setErrors(data.fieldErrors || {});
-        setFormError(data.error || "We could not save this enrolment.");
+        setErrors(localizeErrors(t.forms.errors, data.fieldErrors || {}));
+        setFormError(data.error || tf.saveError);
         return;
       }
       setDone(true);
       top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch {
-      setFormError("We could not reach the server. Try again, or message us on WhatsApp.");
+      setFormError(tc.serverUnreachable);
     } finally {
       setPending(false);
     }
@@ -188,14 +190,15 @@ export default function KidsEnrollForm() {
   const total = KIDS_MONTHLY_FEE_GHS * children.length;
 
   if (done) {
-    const names = children.map((child) => child.child_name.trim().split(" ")[0]).join(" and ");
+    const names = children.map((child) => child.child_name.trim().split(" ")[0]).join(" & ");
+    const many = children.length > 1;
     return (
       <div ref={top} className="scroll-mt-24">
-        <FormShell tone={tone} title="You're on the list" subtitle="A coach will call you.">
+        <FormShell tone={tone} title={many ? tf.signedUpMany.replace("{names}", names) : tf.signedUpOne.replace("{names}", names)} subtitle={tf.successSubtitle}>
           <SuccessPanel
             tone={tone}
-            title={`${names} ${children.length > 1 ? "are" : "is"} signed up`}
-            body={`We will call or WhatsApp you within two days to book a free first session. You only pay after that session, if ${children.length > 1 ? "they enjoy it" : "your child enjoys it"}: GHS ${total} a month.`}
+            title={many ? tf.signedUpMany.replace("{names}", names) : tf.signedUpOne.replace("{names}", names)}
+            body={(many ? tf.bodyMany : tf.bodyOne).replace("{total}", String(total))}
           />
         </FormShell>
       </div>
@@ -206,8 +209,8 @@ export default function KidsEnrollForm() {
     <div ref={top} className="scroll-mt-24">
       <FormShell
         tone={tone}
-        title="Enrol your child"
-        subtitle="For parents and guardians. About three minutes."
+        title={tf.title}
+        subtitle={tf.subtitle}
         steps={STEPS}
         activeStep={step}
       >
@@ -229,7 +232,7 @@ export default function KidsEnrollForm() {
                   <fieldset key={index} className="grid gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
                     <div className="flex items-center justify-between">
                       <legend className="text-sm font-bold text-white">
-                        {children.length > 1 ? `Child ${index + 1}` : "Your child"}
+                        {children.length > 1 ? tf.childN.replace("{n}", String(index + 1)) : tf.yourChild}
                       </legend>
                       {children.length > 1 ? (
                         <button
@@ -237,53 +240,53 @@ export default function KidsEnrollForm() {
                           onClick={() => setChildren((current) => current.filter((_, i) => i !== index))}
                           className="inline-flex items-center gap-1 text-xs font-semibold text-white/50 hover:text-white"
                         >
-                          <X className="h-3.5 w-3.5" /> Remove
+                          <X className="h-3.5 w-3.5" /> {tc.remove}
                         </button>
                       ) : null}
                     </div>
-                    <Field tone={tone} label="Child's full name" htmlFor={`child_${index}_name`} required error={errors[`child_${index}_name`]}>
+                    <Field tone={tone} label={tf.childName} htmlFor={`child_${index}_name`} required error={errors[`child_${index}_name`]}>
                       <TextInput tone={tone} id={`child_${index}_name`} value={child.child_name} onChange={(event) => setChild(index, "child_name", event.target.value)} />
                     </Field>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field
                         tone={tone}
-                        label="Date of birth"
+                        label={tf.dob}
                         htmlFor={`child_${index}_dob`}
                         required
-                        hint={age !== null ? `${age} years old` : `Ages ${KIDS_MIN_AGE} to ${KIDS_MAX_AGE}`}
+                        hint={age !== null ? tf.yearsOld.replace("{n}", String(age)) : tf.agesRange.replace("{min}", String(KIDS_MIN_AGE)).replace("{max}", String(KIDS_MAX_AGE))}
                         error={errors[`child_${index}_dob`]}
                       >
                         <TextInput tone={tone} id={`child_${index}_dob`} type="date" value={child.child_dob} onChange={(event) => setChild(index, "child_dob", event.target.value)} />
                       </Field>
-                      <Field tone={tone} label="Boy or girl" htmlFor={`child_${index}_gender`}>
+                      <Field tone={tone} label={tf.boyOrGirl} htmlFor={`child_${index}_gender`}>
                         <SelectInput tone={tone} id={`child_${index}_gender`} value={child.child_gender} onChange={(event) => setChild(index, "child_gender", event.target.value)}>
-                          <option value="">Prefer not to say</option>
-                          <option value="male">Boy</option>
-                          <option value="female">Girl</option>
+                          <option value="">{tf.preferNotSay}</option>
+                          <option value="male">{tf.boy}</option>
+                          <option value="female">{tf.girl}</option>
                         </SelectInput>
                       </Field>
                     </div>
-                    <Field tone={tone} label="School" htmlFor={`child_${index}_school`} hint="Helps us group classmates and plan around school times.">
+                    <Field tone={tone} label={tf.school} htmlFor={`child_${index}_school`} hint={tf.schoolHint}>
                       <TextInput tone={tone} id={`child_${index}_school`} value={child.school} onChange={(event) => setChild(index, "school", event.target.value)} />
                     </Field>
-                    <Field tone={tone} label="Has your child played basketball before?" required error={errors[`child_${index}_experience`]}>
+                    <Field tone={tone} label={tf.playedBefore} required error={errors[`child_${index}_experience`]}>
                       <ChoiceList
                         tone={tone}
                         columns={3}
                         value={child.experience}
                         onChange={(value) => setChild(index, "experience", value as string)}
                         options={[
-                          { value: "never", label: "Never", hint: "Total beginner, perfect" },
-                          { value: "a_little", label: "A little", hint: "School or street games" },
-                          { value: "regular", label: "Regularly", hint: "Plays most weeks" },
+                          { value: "never", label: tf.expNever, hint: tf.expNeverHint },
+                          { value: "a_little", label: tf.expLittle, hint: tf.expLittleHint },
+                          { value: "regular", label: tf.expRegular, hint: tf.expRegularHint },
                         ]}
                       />
                     </Field>
                     <Field
                       tone={tone}
-                      label="Health, allergies or anything coaches should know"
+                      label={tf.health}
                       htmlFor={`child_${index}_medical`}
-                      hint="Asthma, sickle cell, allergies, glasses, a recent injury, or if they are shy. Only coaches see this."
+                      hint={tf.healthHint}
                       error={errors[`child_${index}_medical_notes`]}
                     >
                       <TextArea tone={tone} id={`child_${index}_medical`} rows={2} value={child.medical_notes} onChange={(event) => setChild(index, "medical_notes", event.target.value)} />
@@ -297,7 +300,7 @@ export default function KidsEnrollForm() {
                   onClick={() => setChildren((current) => [...current, emptyChild()])}
                   className={`${styles.secondary} gap-2`}
                 >
-                  <Plus className="h-4 w-4" /> Add a brother or sister
+                  <Plus className="h-4 w-4" /> {tf.addChild}
                 </button>
               ) : null}
               {errors.children ? <p className={styles.error}>{errors.children}</p> : null}
@@ -306,45 +309,45 @@ export default function KidsEnrollForm() {
 
           {step === 1 ? (
             <>
-              <Field tone={tone} label="Your full name" htmlFor="guardian_name" required error={errors.guardian_name}>
+              <Field tone={tone} label={tf.yourName} htmlFor="guardian_name" required error={errors.guardian_name}>
                 <TextInput tone={tone} id="guardian_name" autoComplete="name" value={form.guardian_name} onChange={(event) => set("guardian_name", event.target.value)} />
               </Field>
-              <Field tone={tone} label="You are the child's" required error={errors.guardian_relationship}>
+              <Field tone={tone} label={tf.youAre} required error={errors.guardian_relationship}>
                 <ChoiceList tone={tone} columns={4} value={form.guardian_relationship} onChange={(value) => set("guardian_relationship", value as string)} options={RELATIONSHIP_OPTIONS} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field tone={tone} label="Phone" htmlFor="guardian_phone" required error={errors.guardian_phone}>
-                  <TextInput tone={tone} id="guardian_phone" inputMode="tel" autoComplete="tel" placeholder="024 000 0000" value={form.guardian_phone} onChange={(event) => set("guardian_phone", event.target.value)} />
+                <Field tone={tone} label={tc.phone} htmlFor="guardian_phone" required error={errors.guardian_phone}>
+                  <TextInput tone={tone} id="guardian_phone" inputMode="tel" autoComplete="tel" placeholder={tc.phonePlaceholder} value={form.guardian_phone} onChange={(event) => set("guardian_phone", event.target.value)} />
                 </Field>
-                <Field tone={tone} label="WhatsApp, if different" htmlFor="guardian_whatsapp" error={errors.guardian_whatsapp}>
-                  <TextInput tone={tone} id="guardian_whatsapp" inputMode="tel" placeholder="024 000 0000" value={form.guardian_whatsapp} onChange={(event) => set("guardian_whatsapp", event.target.value)} />
+                <Field tone={tone} label={tf.whatsappDiff} htmlFor="guardian_whatsapp" error={errors.guardian_whatsapp}>
+                  <TextInput tone={tone} id="guardian_whatsapp" inputMode="tel" placeholder={tc.phonePlaceholder} value={form.guardian_whatsapp} onChange={(event) => set("guardian_whatsapp", event.target.value)} />
                 </Field>
               </div>
-              <Field tone={tone} label="Email" htmlFor="guardian_email" error={errors.guardian_email}>
+              <Field tone={tone} label={tc.email} htmlFor="guardian_email" error={errors.guardian_email}>
                 <TextInput tone={tone} id="guardian_email" type="email" autoComplete="email" value={form.guardian_email} onChange={(event) => set("guardian_email", event.target.value)} />
               </Field>
-              <Field tone={tone} label="Where do you live?" required error={errors.area}>
-                <ChoiceList tone={tone} value={form.area} onChange={(value) => set("area", value as string)} options={AREAS.map((area) => ({ value: area, label: area }))} />
+              <Field tone={tone} label={tf.whereLive} required error={errors.area}>
+                <ChoiceList tone={tone} value={form.area} onChange={(value) => set("area", value as string)} options={AREAS.map((area) => ({ value: area, label: t.forms.labels.areas[area] ?? area }))} />
               </Field>
               {form.area === "Other" || form.area === "Nearby community" ? (
-                <Field tone={tone} label="Which area?" htmlFor="area_other" required error={errors.area_other}>
+                <Field tone={tone} label={tf.whichArea} htmlFor="area_other" required error={errors.area_other}>
                   <TextInput tone={tone} id="area_other" value={form.area_other} onChange={(event) => set("area_other", event.target.value)} />
                 </Field>
               ) : null}
-              <Guide tone={tone}>A second adult we can call if we cannot reach you during a session.</Guide>
+              <Guide tone={tone}>{tf.emergencyGuide}</Guide>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field tone={tone} label="Emergency contact name" htmlFor="emergency_name" required error={errors.emergency_name}>
+                <Field tone={tone} label={tf.emergencyName} htmlFor="emergency_name" required error={errors.emergency_name}>
                   <TextInput tone={tone} id="emergency_name" value={form.emergency_name} onChange={(event) => set("emergency_name", event.target.value)} />
                 </Field>
-                <Field tone={tone} label="Emergency contact phone" htmlFor="emergency_phone" required error={errors.emergency_phone}>
-                  <TextInput tone={tone} id="emergency_phone" inputMode="tel" placeholder="024 000 0000" value={form.emergency_phone} onChange={(event) => set("emergency_phone", event.target.value)} />
+                <Field tone={tone} label={tf.emergencyPhone} htmlFor="emergency_phone" required error={errors.emergency_phone}>
+                  <TextInput tone={tone} id="emergency_phone" inputMode="tel" placeholder={tc.phonePlaceholder} value={form.emergency_phone} onChange={(event) => set("emergency_phone", event.target.value)} />
                 </Field>
               </div>
               <Field
                 tone={tone}
-                label="Who else may pick your child up?"
+                label={tf.pickup}
                 htmlFor="pickup_names"
-                hint="Names of other adults or older siblings. We only release children to you or the people listed here."
+                hint={tf.pickupHint}
                 error={errors.pickup_names}
               >
                 <TextInput tone={tone} id="pickup_names" value={form.pickup_names} onChange={(event) => set("pickup_names", event.target.value)} />
@@ -354,36 +357,36 @@ export default function KidsEnrollForm() {
 
           {step === 2 ? (
             <>
-              <Field tone={tone} label="Sessions a week" required error={errors.sessions_per_week} hint="Same monthly fee either way. Three suits kids who already love the game.">
+              <Field tone={tone} label={tf.sessionsWeek} required error={errors.sessions_per_week} hint={tf.sessionsHint}>
                 <SegmentedChoice
                   tone={tone}
                   value={form.sessions_per_week}
                   onChange={(value) => set("sessions_per_week", value)}
                   options={[
-                    { value: "2", label: "2 a week" },
-                    { value: "3", label: "3 a week" },
+                    { value: "2", label: tf.twoWeek },
+                    { value: "3", label: tf.threeWeek },
                   ]}
                 />
               </Field>
-              <Field tone={tone} label="Which times work for your family?" required error={errors.preferred_slots} hint="Pick every time that could work. We set the final timetable from the answers.">
+              <Field tone={tone} label={tf.whichTimes} required error={errors.preferred_slots} hint={tf.whichTimesHint}>
                 <ChoiceList
                   tone={tone}
                   multiple
                   columns={3}
                   value={form.preferred_slots}
                   onChange={(value) => set("preferred_slots", value as string[])}
-                  options={KIDS_SLOTS.map((slot) => ({ value: slot, label: KIDS_SLOT_LABELS[slot] }))}
+                  options={KIDS_SLOTS.map((slot) => ({ value: slot, label: t.forms.labels.kidsSlots[slot] ?? KIDS_SLOT_LABELS[slot] }))}
                 />
               </Field>
-              <Field tone={tone} label="How did you hear about us?" htmlFor="heard_from">
+              <Field tone={tone} label={tf.heardQ} htmlFor="heard_from">
                 <SelectInput tone={tone} id="heard_from" value={form.heard_from} onChange={(event) => set("heard_from", event.target.value)}>
-                  <option value="">Choose one</option>
+                  <option value="">{tc.chooseOne}</option>
                   {HEARD_FROM.map((item) => (
                     <option key={item} value={item}>{HEARD_LABELS[item]}</option>
                   ))}
                 </SelectInput>
               </Field>
-              <Field tone={tone} label="Anything else?" htmlFor="notes" hint="Questions, goals for your child, or anything that would help." error={errors.notes}>
+              <Field tone={tone} label={tf.anythingElse} htmlFor="notes" hint={tf.anythingHint} error={errors.notes}>
                 <TextArea tone={tone} id="notes" rows={3} value={form.notes} onChange={(event) => set("notes", event.target.value)} />
               </Field>
             </>
@@ -394,15 +397,17 @@ export default function KidsEnrollForm() {
               <div className="rounded-2xl border border-[#ff6b35]/30 bg-[#ff6b35]/10 p-4 sm:p-5">
                 <div className="flex items-baseline justify-between gap-4">
                   <p className="text-sm font-semibold text-white">
-                    {children.length} child{children.length > 1 ? "ren" : ""} · {form.sessions_per_week} sessions a week
+                    {(children.length > 1 ? tf.summaryChildren : tf.summaryChild)
+                      .replace("{count}", String(children.length))
+                      .replace("{sessions}", form.sessions_per_week)}
                   </p>
                   <p className="text-2xl font-black text-white">
                     GHS {total}
-                    <span className="text-sm font-semibold text-white/55"> / month</span>
+                    <span className="text-sm font-semibold text-white/55"> {tf.perMonth}</span>
                   </p>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-white/65">
-                  Nothing to pay today. The first session is free. After it, we share payment details for the month.
+                  {tf.noPayToday}
                 </p>
               </div>
               <ConsentGroup
@@ -413,10 +418,10 @@ export default function KidsEnrollForm() {
                   if (key === "guardian" || key === "rules" || key === "privacy" || key === "photo") set(key, accepted);
                 }}
                 items={[
-                  { key: "guardian", required: true, sentence: "I am this child's parent or guardian and I agree to them taking part in training." },
-                  { key: "rules", required: true, sentence: "I agree to the court rules, and to drop off and pick up on time." },
-                  { key: "privacy", required: true, sentence: "I understand these details are used to run training and keep my child safe." },
-                  { key: "photo", required: false, sentence: "Photos or video of my child at training may be shared in Madina Basketball updates." },
+                  { key: "guardian", required: true, sentence: tf.consentGuardian },
+                  { key: "rules", required: true, sentence: tf.consentRules },
+                  { key: "privacy", required: true, sentence: tf.consentPrivacy },
+                  { key: "photo", required: false, sentence: tf.consentPhoto },
                 ]}
               />
             </>
@@ -427,13 +432,13 @@ export default function KidsEnrollForm() {
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             {step > 0 ? (
               <button type="button" className={styles.secondary} onClick={() => setStep((current) => current - 1)}>
-                Back
+                {tc.back}
               </button>
             ) : (
               <span />
             )}
             <button type="submit" className={styles.button} disabled={pending}>
-              {step < STEPS.length - 1 ? "Continue" : pending ? "Sending…" : "Enrol now"}
+              {step < STEPS.length - 1 ? tc.continue : pending ? tc.sending : tf.enrolNow}
             </button>
           </div>
         </form>

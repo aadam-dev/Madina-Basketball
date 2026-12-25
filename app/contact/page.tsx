@@ -2,40 +2,13 @@ import { MapPin, Mail, Facebook, Instagram, MessageCircle, ArrowRight } from "lu
 import Link from "next/link";
 import Image from "next/image";
 import ContactForm from "@/components/forms/ContactForm";
+import { getMessages } from "@/lib/i18n/server";
 
 export default function Contact() {
-  const faqs = [
-    {
-      q: "Court Bookings",
-      a: "Use our booking form or contact us via WhatsApp for immediate availability. Walk-ins welcome during non-booked hours.",
-      href: "/book",
-      cta: "Book the Court",
-    },
-    {
-      q: "Player Registration",
-      a: "New players can register through our registration form. All skill levels and ages welcome.",
-      href: "/register",
-      cta: "Register to Play",
-    },
-    {
-      q: "Partnerships & Sponsorships",
-      a: "Lighting, equipment, and cash gifts are logged on the support form so we can account for what arrives.",
-      href: "/support",
-      cta: "Support the court",
-    },
-    {
-      q: "Volunteer Opportunities",
-      a: "Volunteers, coaches, and management apply on Join the Court so roles stay clear.",
-      href: "/join",
-      cta: "Join the court",
-    },
-    {
-      q: "Media & Press",
-      a: "Media inquiries and press requests should be directed to our email. We are happy to share our story.",
-      href: null,
-      cta: null,
-    },
-  ];
+  const { t } = getMessages();
+  const tp = t.formPages.contact;
+  const faqHrefs: (string | null)[] = ["/book", "/register", "/support", "/join", null];
+  const faqs = tp.faqs.map((faq, i) => ({ ...faq, href: faqHrefs[i] }));
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
@@ -59,8 +32,8 @@ export default function Contact() {
           <div className="absolute bottom-8 right-8 flex items-center gap-2 bg-black/60 border border-white/15 backdrop-blur-sm rounded-xl px-4 py-3">
             <MapPin className="w-4 h-4 text-[#ff6b35] flex-shrink-0" />
             <div>
-              <div className="text-white font-bold text-xs">Libya Quarters, Madina</div>
-              <div className="text-white/50 text-[0.6rem]">Accra, Ghana</div>
+              <div className="text-white font-bold text-xs">{tp.locationLine1}</div>
+              <div className="text-white/50 text-[0.6rem]">{tp.locationLine2}</div>
             </div>
           </div>
         </div>
@@ -68,18 +41,17 @@ export default function Contact() {
         <div className="container mx-auto px-6 lg:px-8 py-16 lg:py-24 relative z-10">
           <div className="max-w-xl">
             <span className="pill bg-[#ff6b35]/15 text-[#ff6b35] border border-[#ff6b35]/30 mb-5 inline-flex">
-              Get in Touch
+              {tp.eyebrow}
             </span>
             <h1
               className="font-black uppercase leading-none mb-5"
               style={{ fontSize: "clamp(2.8rem,8vw,6rem)", letterSpacing: "-0.04em" }}
             >
-              CONTACT<br />
-              <span className="text-[#ff6b35]">US</span>
+              {tp.title1}<br />
+              <span className="text-[#ff6b35]">{tp.title2}</span>
             </h1>
             <p className="text-white/55 max-w-xl text-base leading-relaxed">
-              Reach out for court bookings, player registration, partnerships, or anything else.
-              We are a community organisation. We actually respond.
+              {tp.heroText}
             </p>
           </div>
         </div>
@@ -88,8 +60,8 @@ export default function Contact() {
       {/* ── Contact Cards ── */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#0d0d0d]">
         <div className="container mx-auto px-6 lg:px-8 max-w-5xl">
-          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Reach Us</p>
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">Contact Methods</h2>
+          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{tp.reachEyebrow}</p>
+          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">{tp.reachTitle}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
             {/* WhatsApp */}
@@ -102,8 +74,8 @@ export default function Contact() {
               <div className="w-11 h-11 bg-green-500/15 border border-green-500/30 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <MessageCircle className="w-5 h-5 text-green-400" />
               </div>
-              <h3 className="text-white font-black text-sm uppercase tracking-tight mb-1">WhatsApp</h3>
-              <p className="text-white/40 text-sm mb-4">Quick responses for bookings and enquiries</p>
+              <h3 className="text-white font-black text-sm uppercase tracking-tight mb-1">{tp.whatsappTitle}</h3>
+              <p className="text-white/40 text-sm mb-4">{tp.whatsappText}</p>
               <p className="text-green-400 font-bold text-sm mt-auto">+233 55 960 2056</p>
             </a>
 
@@ -115,8 +87,8 @@ export default function Contact() {
               <div className="w-11 h-11 bg-[#ff6b35]/10 border border-[#ff6b35]/25 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <Mail className="w-5 h-5 text-[#ff6b35]" />
               </div>
-              <h3 className="text-white font-black text-sm uppercase tracking-tight mb-1">Email</h3>
-              <p className="text-white/40 text-sm mb-4">For detailed enquiries and partnerships</p>
+              <h3 className="text-white font-black text-sm uppercase tracking-tight mb-1">{tp.emailTitle}</h3>
+              <p className="text-white/40 text-sm mb-4">{tp.emailText}</p>
               <p className="text-[#ff6b35] font-bold text-sm mt-auto break-all">themadinacourt@gmail.com</p>
             </a>
 
@@ -125,11 +97,11 @@ export default function Contact() {
               <div className="w-11 h-11 bg-[#004e89]/15 border border-[#004e89]/30 rounded-xl flex items-center justify-center mb-4">
                 <MapPin className="w-5 h-5 text-[#004e89]" />
               </div>
-              <h3 className="text-white font-black text-sm uppercase tracking-tight mb-1">Location</h3>
-              <p className="text-white/40 text-sm mb-4">Visit us at the court</p>
+              <h3 className="text-white font-black text-sm uppercase tracking-tight mb-1">{tp.locationTitle}</h3>
+              <p className="text-white/40 text-sm mb-4">{tp.locationText}</p>
               <p className="text-white/70 font-semibold text-sm mt-auto">
-                Libya Quarters, Madina<br />
-                Accra, Ghana
+                {tp.locationLine1}<br />
+                {tp.locationLine2}
               </p>
             </div>
           </div>
@@ -139,10 +111,10 @@ export default function Contact() {
       {/* ── Contact Form ── */}
       <section className="py-12 sm:py-16 lg:py-20">
         <div className="container mx-auto px-6 lg:px-8 max-w-2xl">
-          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Message</p>
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-4">Send Us a Message</h2>
+          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{tp.messageEyebrow}</p>
+          <h2 className="text-3xl font-black uppercase tracking-tight mb-4">{tp.messageTitle}</h2>
           <p className="text-white/50 text-sm leading-relaxed mb-8">
-            Have a question or want to get involved? Use the form below. We read every message.
+            {tp.messageText}
           </p>
           <div className="bg-[#111] border border-white/8 rounded-2xl p-6 sm:p-8">
             <ContactForm />
@@ -153,10 +125,10 @@ export default function Contact() {
       {/* ── Social Media ── */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#0d0d0d]">
         <div className="container mx-auto px-6 lg:px-8 max-w-3xl">
-          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Social</p>
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-4">Follow Us</h2>
+          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{tp.socialEyebrow}</p>
+          <h2 className="text-3xl font-black uppercase tracking-tight mb-4">{tp.socialTitle}</h2>
           <p className="text-white/40 text-xs mb-8 italic">
-            Our social media accounts are being relaunched after account loss. New links will be updated soon.
+            {tp.socialNote}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <a
@@ -171,7 +143,7 @@ export default function Contact() {
               <div>
                 <h3 className="text-white font-black text-sm uppercase tracking-tight">Facebook</h3>
                 <p className="text-blue-400/70 text-xs mt-0.5">@madinabasketball</p>
-                <p className="text-white/30 text-xs mt-1">Updates, events, and community news</p>
+                <p className="text-white/30 text-xs mt-1">{tp.facebookText}</p>
               </div>
             </a>
             <a
@@ -186,7 +158,7 @@ export default function Contact() {
               <div>
                 <h3 className="text-white font-black text-sm uppercase tracking-tight">Instagram</h3>
                 <p className="text-pink-400/70 text-xs mt-0.5">@madinabasketball</p>
-                <p className="text-white/30 text-xs mt-1">Photos, videos, and stories</p>
+                <p className="text-white/30 text-xs mt-1">{tp.instagramText}</p>
               </div>
             </a>
           </div>
@@ -196,8 +168,8 @@ export default function Contact() {
       {/* ── FAQs ── */}
       <section className="py-12 sm:py-16 lg:py-20">
         <div className="container mx-auto px-6 lg:px-8 max-w-3xl">
-          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Common Questions</p>
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">Common Enquiries</h2>
+          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{tp.faqEyebrow}</p>
+          <h2 className="text-3xl font-black uppercase tracking-tight mb-10">{tp.faqTitle}</h2>
           <div className="space-y-3">
             {faqs.map(({ q, a, href, cta }) => (
               <div key={q} className="bg-[#111] border border-white/8 rounded-xl px-6 py-5">
@@ -219,8 +191,8 @@ export default function Contact() {
       {/* ── Map ── */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#0d0d0d]">
         <div className="container mx-auto px-6 lg:px-8 max-w-5xl">
-          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">Find Us</p>
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-8">Location</h2>
+          <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{tp.findEyebrow}</p>
+          <h2 className="text-3xl font-black uppercase tracking-tight mb-8">{tp.findTitle}</h2>
           <div className="rounded-2xl overflow-hidden border border-white/8" style={{ minHeight: 300 }}>
             <iframe
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3970.249890652173!2d-0.18554152476553573!3d5.6769715943046135!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xfdf9deb5ca772db%3A0x40b7af9f253fbc39!2sMadina%20Zongo%20Sports%20Complex!5e0!3m2!1sen!2snl!4v1766677396637!5m2!1sen!2snl"
@@ -236,8 +208,8 @@ export default function Contact() {
           <div className="mt-5 flex items-center gap-3">
             <MapPin className="w-4 h-4 text-[#ff6b35] flex-shrink-0" />
             <div>
-              <p className="text-white font-semibold text-sm">Libya Quarters, Madina</p>
-              <p className="text-white/40 text-xs">Accra, Ghana</p>
+              <p className="text-white font-semibold text-sm">{tp.locationLine1}</p>
+              <p className="text-white/40 text-xs">{tp.locationLine2}</p>
             </div>
           </div>
         </div>

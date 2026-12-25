@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { POLICY_VERSION, SUPPORT_CONTACT, SUPPORT_INTENTS, SUPPORT_KINDS } from "@/lib/forms/policies";
 import { fieldErrors, supportSchema } from "@/lib/forms/schemas";
+import { useI18n } from "@/lib/i18n/client";
+import { localizeErrors } from "@/lib/forms/localizeErrors";
 import {
   ChoiceList,
   ConsentGroup,
@@ -16,22 +18,10 @@ import {
 } from "./controls";
 import { FormShell } from "./FormShell";
 
-const KIND_LABELS: Record<(typeof SUPPORT_KINDS)[number], string> = {
-  lighting: "Court lighting",
-  balls: "Balls",
-  jerseys: "Jerseys",
-  equipment: "Other equipment",
-  cash: "Cash",
-  other: "Something else",
-};
-
-const INTENT_LABELS: Record<(typeof SUPPORT_INTENTS)[number], string> = {
-  sponsorship: "I want to discuss a sponsorship",
-  gift_ready: "I have a specific gift ready",
-  ask_what_helps: "I am asking what is most useful",
-};
-
 export default function SupportForm({ initialLighting = false }: { initialLighting?: boolean }) {
+  const { t } = useI18n();
+  const tf = t.forms.support;
+  const tc = t.forms.common;
   const tone = "dark" as const;
   const styles = toneClasses(tone);
   const startedAt = useRef(Date.now());
@@ -87,7 +77,7 @@ export default function SupportForm({ initialLighting = false }: { initialLighti
     };
     const parsed = supportSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
+      setErrors(localizeErrors(t.forms.errors, fieldErrors(parsed.error)));
       return;
     }
     setPending(true);
@@ -99,13 +89,13 @@ export default function SupportForm({ initialLighting = false }: { initialLighti
       });
       const data = await response.json();
       if (!response.ok) {
-        setErrors(data.fieldErrors || {});
-        setFormError(data.error || "We could not save this offer.");
+        setErrors(localizeErrors(t.forms.errors, data.fieldErrors || {}));
+        setFormError(data.error || tf.saveError);
         return;
       }
       setDone(true);
     } catch {
-      setFormError("We could not reach the server. Try again, or message us on WhatsApp.");
+      setFormError(tc.serverUnreachable);
     } finally {
       setPending(false);
     }
@@ -113,18 +103,18 @@ export default function SupportForm({ initialLighting = false }: { initialLighti
 
   if (done) {
     return (
-      <FormShell tone={tone} title="Offer logged" subtitle="Someone will reply.">
+      <FormShell tone={tone} title={tf.successTitle} subtitle={tf.successSubtitle}>
         <SuccessPanel
           tone={tone}
-          title="Offer logged"
-          body="Someone from the team will reply. This form does not collect payment, and the gift is not marked received until it arrives."
+          title={tf.successTitle}
+          body={tf.successBody}
         />
       </FormShell>
     );
   }
 
   return (
-    <FormShell tone={tone} title="Support the court" subtitle="Lighting, gear, or cash. No payment is taken here.">
+    <FormShell tone={tone} title={tf.title} subtitle={tf.subtitle}>
     <form
       className="grid gap-4"
       onSubmit={(event) => {
@@ -133,73 +123,73 @@ export default function SupportForm({ initialLighting = false }: { initialLighti
       }}
     >
       <input className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(event) => setWebsite(event.target.value)} />
-      <Field tone={tone} label="Name" htmlFor="name" required error={errors.name}>
+      <Field tone={tone} label={tc.name} htmlFor="name" required error={errors.name}>
         <TextInput tone={tone} id="name" value={form.name} onChange={(event) => set("name", event.target.value)} />
       </Field>
-      <Field tone={tone} label="Organisation" htmlFor="organisation" error={errors.organisation}>
+      <Field tone={tone} label={tc.organisation} htmlFor="organisation" error={errors.organisation}>
         <TextInput tone={tone} id="organisation" value={form.organisation} onChange={(event) => set("organisation", event.target.value)} />
       </Field>
-      <Field tone={tone} label="Phone" htmlFor="phone" required error={errors.phone}>
-        <TextInput tone={tone} id="phone" inputMode="tel" placeholder="024 000 0000" value={form.phone} onChange={(event) => set("phone", event.target.value)} />
+      <Field tone={tone} label={tc.phone} htmlFor="phone" required error={errors.phone}>
+        <TextInput tone={tone} id="phone" inputMode="tel" placeholder={tc.phonePlaceholder} value={form.phone} onChange={(event) => set("phone", event.target.value)} />
       </Field>
-      <Field tone={tone} label="Email" htmlFor="email" error={errors.email}>
+      <Field tone={tone} label={tc.email} htmlFor="email" error={errors.email}>
         <TextInput tone={tone} id="email" type="email" value={form.email} onChange={(event) => set("email", event.target.value)} />
       </Field>
-      <Field tone={tone} label="How should we reply?" required error={errors.preferred_contact}>
+      <Field tone={tone} label={tf.replyHow} required error={errors.preferred_contact}>
         <ChoiceList
           tone={tone}
           value={form.preferred_contact}
           onChange={(value) => set("preferred_contact", value as string)}
           options={SUPPORT_CONTACT.map((item) => ({
             value: item,
-            label: item === "whatsapp" ? "WhatsApp" : item[0].toUpperCase() + item.slice(1),
+            label: t.forms.labels.supportContact[item] ?? item,
           }))}
         />
       </Field>
-      <Field tone={tone} label="What do you want to support?" required error={errors.kinds}>
+      <Field tone={tone} label={tf.supportWhat} required error={errors.kinds}>
         <ChoiceList
           tone={tone}
           multiple
           value={form.kinds}
           onChange={(value) => set("kinds", value as string[])}
-          options={SUPPORT_KINDS.map((kind) => ({ value: kind, label: KIND_LABELS[kind] }))}
+          options={SUPPORT_KINDS.map((kind) => ({ value: kind, label: t.forms.labels.supportKinds[kind] ?? kind }))}
         />
       </Field>
-      <Field tone={tone} label="How do you want to help?" required error={errors.intent}>
+      <Field tone={tone} label={tf.helpHow} required error={errors.intent}>
         <ChoiceList
           tone={tone}
           value={form.intent}
           onChange={(value) => set("intent", value as string)}
-          options={SUPPORT_INTENTS.map((intent) => ({ value: intent, label: INTENT_LABELS[intent] }))}
+          options={SUPPORT_INTENTS.map((intent) => ({ value: intent, label: t.forms.labels.supportIntents[intent] ?? intent }))}
         />
       </Field>
       {form.kinds.includes("lighting") && (
         <>
-          <Guide tone={tone}>You do not need a specification. Tell us if you can fund, supply, or introduce an installer. We will follow up with what the court actually needs.</Guide>
-          <Field tone={tone} label="Lighting note" htmlFor="lighting_note" error={errors.lighting_note}>
+          <Guide tone={tone}>{tf.lightingGuide}</Guide>
+          <Field tone={tone} label={tf.lightingNote} htmlFor="lighting_note" error={errors.lighting_note}>
             <TextArea tone={tone} id="lighting_note" value={form.lighting_note} onChange={(event) => set("lighting_note", event.target.value)} />
           </Field>
         </>
       )}
       {wantsGear && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field tone={tone} label="Item" htmlFor="item_description" error={errors.item_description} hint="Optional. Balls, jersey sizes, or other gear.">
+          <Field tone={tone} label={tf.item} htmlFor="item_description" error={errors.item_description} hint={tf.itemHint}>
             <TextInput tone={tone} id="item_description" value={form.item_description} onChange={(event) => set("item_description", event.target.value)} />
           </Field>
-          <Field tone={tone} label="Rough quantity" htmlFor="quantity" error={errors.quantity}>
+          <Field tone={tone} label={tf.quantity} htmlFor="quantity" error={errors.quantity}>
             <TextInput tone={tone} id="quantity" inputMode="numeric" value={form.quantity} onChange={(event) => set("quantity", event.target.value)} />
           </Field>
         </div>
       )}
       {form.kinds.includes("cash") && (
         <>
-          <Guide tone={tone}>A figure is optional. This form does not collect payment.</Guide>
-          <Field tone={tone} label="Amount in GHS" htmlFor="cash_amount" error={errors.cash_amount}>
+          <Guide tone={tone}>{tf.cashGuide}</Guide>
+          <Field tone={tone} label={tf.cashAmount} htmlFor="cash_amount" error={errors.cash_amount}>
             <TextInput tone={tone} id="cash_amount" inputMode="decimal" value={form.cash_amount} onChange={(event) => set("cash_amount", event.target.value)} />
           </Field>
         </>
       )}
-      <Field tone={tone} label="Message" htmlFor="message" error={errors.message}>
+      <Field tone={tone} label={tc.message} htmlFor="message" error={errors.message}>
         <TextArea tone={tone} id="message" value={form.message} onChange={(event) => set("message", event.target.value)} />
       </Field>
       <ConsentGroup
@@ -211,13 +201,13 @@ export default function SupportForm({ initialLighting = false }: { initialLighti
           if (key === "recognition") set("recognition", accepted);
         }}
         items={[
-          { key: "privacy", required: true, sentence: "I understand this offer is stored so the team can reply and account for anything that arrives." },
-          { key: "recognition", required: false, sentence: "You may list my name or organisation once the gift is received." },
+          { key: "privacy", required: true, sentence: tf.consentPrivacy },
+          { key: "recognition", required: false, sentence: tf.consentRecognition },
         ]}
       />
       {formError ? <FormBanner tone={tone} message={formError} /> : null}
       <button type="submit" className={styles.button} disabled={pending}>
-        {pending ? "Sending…" : "Send offer"}
+        {pending ? tc.sending : tf.submit}
       </button>
     </form>
     </FormShell>
