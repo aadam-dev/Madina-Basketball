@@ -1,4 +1,4 @@
-import { FileText, DollarSign, CheckCircle, BarChart3, Receipt, ArrowRight } from "lucide-react";
+import { FileText, BarChart3, Receipt, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import GoogleSheetsEmbed from "@/components/GoogleSheetsEmbed";
 import { getMessages } from "@/lib/i18n/server";
@@ -7,13 +7,15 @@ export default function Transparency() {
   const { t } = getMessages();
   const tp = t.formPages.transparency;
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#0a0a0a] text-white">
       {/* Hero */}
-      <section className="bg-gradient-to-br from-secondary to-primary text-white py-20">
+      <section className="relative overflow-hidden court-lines border-b border-white/6 py-20">
+        <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-transparent via-[#ff6b35] to-transparent" aria-hidden="true" />
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto text-center">
-            <h1 className="text-4xl sm:text-5xl font-bold mb-6">{tp.heroTitle}</h1>
-            <p className="text-xl text-white/90">
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.25em] text-[#ff6b35]">{t.forms.common.brand}</p>
+            <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight mb-5">{tp.heroTitle}</h1>
+            <p className="text-lg text-white/55 leading-relaxed">
               {tp.heroSubtitle}
             </p>
           </div>
@@ -21,14 +23,14 @@ export default function Transparency() {
       </section>
 
       {/* Introduction */}
-      <section className="py-20">
+      <section className="py-16 sm:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
-            <div className="bg-muted rounded-xl p-8">
-              <p className="text-gray-700 text-lg leading-relaxed mb-6">
+            <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-6 sm:p-8 space-y-5">
+              <p className="text-white/70 text-lg leading-relaxed">
                 {tp.intro1}
               </p>
-              <p className="text-gray-700 text-lg leading-relaxed">
+              <p className="text-white/70 text-lg leading-relaxed">
                 {tp.intro2}
               </p>
             </div>
@@ -37,40 +39,38 @@ export default function Transparency() {
       </section>
 
       {/* BOQ Summary */}
-      <section className="py-20 bg-muted">
+      <section className="py-16 sm:py-20 bg-[#0d0d0d] border-y border-white/6">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-8 text-center">{tp.boqTitle}</h2>
-            <div className="bg-white rounded-xl p-8 shadow-sm mb-8">
-              <div className="flex items-center space-x-3 mb-6">
-                <FileText className="w-6 h-6 text-primary" />
-                <h3 className="text-2xl font-semibold">{tp.assessmentTitle}</h3>
+            <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight mb-8 text-center">{tp.boqTitle}</h2>
+            <div className="rounded-2xl border border-white/8 bg-[#111] p-6 sm:p-8 mb-6">
+              <div className="flex items-center gap-3 mb-5">
+                <FileText className="w-6 h-6 text-[#ff6b35]" />
+                <h3 className="text-xl font-bold uppercase tracking-wide">{tp.assessmentTitle}</h3>
               </div>
-              <p className="text-gray-700 text-lg mb-6">
+              <p className="text-white/70 text-lg mb-6 leading-relaxed">
                 {tp.assessmentText}
               </p>
-              <div className="bg-muted rounded-lg p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-lg font-semibold">{tp.totalBoq}</span>
-                  <span className="text-2xl font-bold text-primary">GHS 37,250</span>
+              <div className="rounded-xl border border-white/8 bg-white/[0.03] p-6">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-lg font-semibold text-white/80">{tp.totalBoq}</span>
+                  <span className="text-2xl font-black text-[#ff6b35]">GHS 37,250</span>
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-white/50 leading-relaxed">
                   {tp.boqNote}
                 </p>
               </div>
             </div>
 
-            {/* BOQ Summary */}
-            <div className="bg-white rounded-xl p-8 shadow-sm">
-              <h3 className="text-xl font-semibold mb-6">{tp.costSummary}</h3>
-              <div className="space-y-4">
-                <div className="flex justify-between items-center py-3 pt-4 border-t-2 border-primary">
-                  <span className="text-lg font-bold">{tp.totalProjectCost}</span>
-                  <span className="text-lg font-bold text-primary">GHS 37,250</span>
-                </div>
+            {/* Cost Summary */}
+            <div className="rounded-2xl border border-white/8 bg-[#111] p-6 sm:p-8">
+              <h3 className="text-lg font-bold uppercase tracking-wide mb-5">{tp.costSummary}</h3>
+              <div className="flex justify-between items-center py-4 border-t-2 border-[#ff6b35]/70">
+                <span className="text-lg font-bold">{tp.totalProjectCost}</span>
+                <span className="text-lg font-black text-[#ff6b35]">GHS 37,250</span>
               </div>
-              <p className="text-sm text-gray-600 mt-4">
-                <strong>{tp.summaryNoteLabel}</strong> {tp.summaryNote}
+              <p className="text-sm text-white/50 mt-4 leading-relaxed">
+                <strong className="text-white/70">{tp.summaryNoteLabel}</strong> {tp.summaryNote}
               </p>
             </div>
           </div>
@@ -78,63 +78,64 @@ export default function Transparency() {
       </section>
 
       {/* Fundraising Dashboard */}
-      <section className="py-20">
+      <section className="py-16 sm:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-8 text-center">{tp.dashTitle}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-              <div className="bg-muted rounded-xl p-6 text-center">
-                <div className="text-3xl font-bold text-primary mb-2">GHS 37,250</div>
-                <div className="text-gray-600 font-medium">{tp.boqTarget}</div>
+            <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight mb-8 text-center">{tp.dashTitle}</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div className="rounded-2xl border border-white/8 bg-[#111] p-6 text-center">
+                <div className="text-3xl font-black text-white mb-1.5">GHS 37,250</div>
+                <div className="text-white/50 text-sm font-semibold uppercase tracking-wide">{tp.boqTarget}</div>
               </div>
-              <div className="bg-muted rounded-xl p-6 text-center">
-                <div className="text-3xl font-bold text-green-600 mb-2">GHS 44,750</div>
-                <div className="text-gray-600 font-medium">{tp.amountRaised}</div>
+              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] p-6 text-center">
+                <div className="text-3xl font-black text-emerald-400 mb-1.5">GHS 44,750</div>
+                <div className="text-white/50 text-sm font-semibold uppercase tracking-wide">{tp.amountRaised}</div>
               </div>
-              <div className="bg-muted rounded-xl p-6 text-center">
-                <div className="text-3xl font-bold text-green-600 mb-2">120%</div>
-                <div className="text-gray-600 font-medium">{tp.targetExceeded}</div>
+              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] p-6 text-center">
+                <div className="text-3xl font-black text-emerald-400 mb-1.5">120%</div>
+                <div className="text-white/50 text-sm font-semibold uppercase tracking-wide">{tp.targetExceeded}</div>
               </div>
             </div>
-            <div className="bg-white rounded-xl p-8 shadow-sm">
-              <div className="flex items-center space-x-3 mb-6">
-                <BarChart3 className="w-6 h-6 text-primary" />
-                <h3 className="text-2xl font-semibold">{tp.progressTitle}</h3>
+            <div className="rounded-2xl border border-white/8 bg-[#111] p-6 sm:p-8">
+              <div className="flex items-center gap-3 mb-5">
+                <BarChart3 className="w-6 h-6 text-[#ff6b35]" />
+                <h3 className="text-xl font-bold uppercase tracking-wide">{tp.progressTitle}</h3>
               </div>
-              <p className="text-gray-700 mb-6">
+              <p className="text-white/70 mb-4 leading-relaxed">
                 {tp.progress1}
               </p>
-              <p className="text-gray-700 mb-6">
+              <p className="text-white/70 mb-6 leading-relaxed">
                 {tp.progress2}
               </p>
-              <div className="bg-muted rounded-lg overflow-hidden mb-4">
+              <div className="rounded-xl overflow-hidden mb-6 border border-white/8">
                 <GoogleSheetsEmbed
                   sheetUrl="https://docs.google.com/spreadsheets/d/1fyjItPyghvd5aVZSrrF__4U3gwLQcemCZHu6psPL-BA/edit?gid=609525463#gid=609525463"
                   title={tp.dashboardTitle}
                   height="500px"
                 />
               </div>
-              <div className="mt-6 pt-6 border-t border-gray-200">
-                <p className="text-gray-700 mb-4">
+              {/* Progress bar */}
+              <div className="rounded-xl border border-white/8 bg-white/[0.03] p-5 mb-6">
+                <div className="w-full bg-white/10 rounded-full h-3 mb-2 overflow-hidden">
+                  <div className="bg-gradient-to-r from-[#ff6b35] to-emerald-400 h-3 rounded-full" style={{ width: '100%' }}></div>
+                </div>
+                <div className="flex justify-between text-xs font-semibold text-white/50 uppercase tracking-wide">
+                  <span>0%</span>
+                  <span>{tp.progressBarLabel}</span>
+                  <span className="text-emerald-400">120%</span>
+                </div>
+              </div>
+              <div className="pt-6 border-t border-white/8">
+                <p className="text-white/70 mb-4 leading-relaxed">
                   {tp.donorsThanks}
                 </p>
                 <a
                   href="/partners#donors"
-                  className="inline-flex items-center space-x-2 text-primary font-semibold hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[#ff6b35] font-semibold hover:gap-2.5 transition-all"
                 >
                   <span>{tp.viewDonors}</span>
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-4 h-4" />
                 </a>
-              </div>
-              <div className="bg-muted rounded-lg p-4">
-                <div className="w-full bg-gray-200 rounded-full h-4 mb-2">
-                  <div className="bg-primary h-4 rounded-full" style={{ width: '120%', maxWidth: '100%' }}></div>
-                </div>
-                <div className="flex justify-between text-sm text-gray-600">
-                  <span>0%</span>
-                  <span>{tp.progressBarLabel}</span>
-                  <span>120%</span>
-                </div>
               </div>
             </div>
           </div>
@@ -142,19 +143,19 @@ export default function Transparency() {
       </section>
 
       {/* Contractor Invoice */}
-      <section className="py-20 bg-muted">
+      <section className="py-16 sm:py-20 bg-[#0d0d0d] border-y border-white/6">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-8 text-center">{tp.invoiceTitle}</h2>
-            <div className="bg-white rounded-xl p-8 shadow-sm">
-              <div className="flex items-center space-x-3 mb-6">
-                <Receipt className="w-6 h-6 text-primary" />
-                <h3 className="text-2xl font-semibold">{tp.paymentDocTitle}</h3>
+            <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight mb-8 text-center">{tp.invoiceTitle}</h2>
+            <div className="rounded-2xl border border-white/8 bg-[#111] p-6 sm:p-8">
+              <div className="flex items-center gap-3 mb-5">
+                <Receipt className="w-6 h-6 text-[#ff6b35]" />
+                <h3 className="text-xl font-bold uppercase tracking-wide">{tp.paymentDocTitle}</h3>
               </div>
-              <p className="text-gray-700 text-lg mb-6">
+              <p className="text-white/70 text-lg mb-6 leading-relaxed">
                 {tp.paymentDocText}
               </p>
-              <div className="bg-muted rounded-lg overflow-hidden">
+              <div className="rounded-xl overflow-hidden border border-white/8 bg-white">
                 <div className="aspect-[3/4] relative">
                   <Image
                     src="/images/journey/proforma-invoice.jpg"
@@ -164,11 +165,11 @@ export default function Transparency() {
                   />
                 </div>
               </div>
-              <p className="text-sm text-gray-600 mt-4">
-                <strong>{tp.proformaLabel}</strong> {tp.proformaText}
+              <p className="text-sm text-white/55 mt-4 leading-relaxed">
+                <strong className="text-white/75">{tp.proformaLabel}</strong> {tp.proformaText}
               </p>
-              <p className="text-sm text-gray-500 mt-4">
-                <strong>{tp.redactNoteLabel}</strong> {tp.redactNote}
+              <p className="text-sm text-white/40 mt-3 leading-relaxed">
+                <strong className="text-white/60">{tp.redactNoteLabel}</strong> {tp.redactNote}
               </p>
             </div>
           </div>
@@ -176,23 +177,23 @@ export default function Transparency() {
       </section>
 
       {/* Future Transparency */}
-      <section className="py-20 bg-secondary text-white">
+      <section className="relative overflow-hidden court-lines py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-6">{tp.ongoingTitle}</h2>
-            <p className="text-xl mb-8 text-white/90">
+            <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight mb-5">{tp.ongoingTitle}</h2>
+            <p className="text-lg mb-9 text-white/55 leading-relaxed">
               {tp.ongoingText}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
                 href="/contact"
-                className="px-8 py-4 bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark transition-all transform hover:scale-105"
+                className="px-8 py-4 bg-[#ff6b35] text-white font-bold uppercase tracking-wide text-sm rounded-xl hover:bg-[#ff5722] transition-all"
               >
                 {tp.requestDocs}
               </a>
               <a
                 href="/about"
-                className="px-8 py-4 bg-transparent border-2 border-white text-white font-semibold rounded-lg hover:bg-white/10 transition-all"
+                className="px-8 py-4 bg-transparent border border-white/20 text-white font-bold uppercase tracking-wide text-sm rounded-xl hover:bg-white/5 hover:border-white/35 transition-all"
               >
                 {tp.learnMore}
               </a>
@@ -203,4 +204,3 @@ export default function Transparency() {
     </div>
   );
 }
-
