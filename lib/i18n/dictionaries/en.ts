@@ -38,6 +38,7 @@ const en = {
     partners: "Partners",
     play: "Play",
     tools: "Tools",
+    more: "More",
     contact: "Contact",
     register: "Register",
     registerToPlay: "Register to Play",

@@ -30,6 +30,7 @@ const fr: Messages = {
     partners: "Partenaires",
     play: "Jouer",
     tools: "Outils",
+    more: "Plus",
     contact: "Contact",
     register: "S'inscrire",
     registerToPlay: "S'inscrire pour jouer",
