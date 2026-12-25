@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { X, Play, ChevronLeft, ChevronRight } from "lucide-react";
+import { useI18n } from "@/lib/i18n/client";
 
 /* ─── Data ───────────────────────────────────────────────────────────────── */
 
@@ -133,6 +134,7 @@ function Lightbox({
   onClose: () => void;
   onNav: (dir: -1 | 1) => void;
 }) {
+  const { t } = useI18n();
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -151,21 +153,21 @@ function Lightbox({
       <button
         className="absolute top-3 right-3 w-11 h-11 flex items-center justify-center text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full z-10 transition-colors"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={t.media.lbClose}
       >
         <X size={22} />
       </button>
       <button
         className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full z-10 transition-colors"
         onClick={(e) => { e.stopPropagation(); onNav(-1); }}
-        aria-label="Previous"
+        aria-label={t.media.lbPrev}
       >
         <ChevronLeft size={24} />
       </button>
       <button
         className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full z-10 transition-colors"
         onClick={(e) => { e.stopPropagation(); onNav(1); }}
-        aria-label="Next"
+        aria-label={t.media.lbNext}
       >
         <ChevronRight size={24} />
       </button>
@@ -230,6 +232,7 @@ function VideoCard({ src, label, tag, poster, big = false }: { src: string; labe
 
 /* ─── Page ───────────────────────────────────────────────────────────────── */
 export default function MediaPage() {
+  const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("highlights");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -241,10 +244,10 @@ export default function MediaPage() {
   }, []);
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "highlights", label: "Highlights" },
-    { id: "launch",     label: "Launch Day" },
-    { id: "events",     label: "Events" },
-    { id: "pickup",     label: "Pickup & Training" },
+    { id: "highlights", label: t.media.tabHighlights },
+    { id: "launch",     label: t.media.tabLaunch },
+    { id: "events",     label: t.media.tabEvents },
+    { id: "pickup",     label: t.media.tabPickup },
   ];
 
   return (
@@ -265,17 +268,17 @@ export default function MediaPage() {
 
         <div className="relative z-10 container mx-auto px-6 lg:px-8 flex flex-col justify-end pb-16 pt-28">
           <span className="pill bg-[#ff6b35]/15 text-[#ff6b35] border border-[#ff6b35]/30 mb-4 self-start">
-            Media &amp; Gallery
+            {t.media.heroBadge}
           </span>
           <h1
             className="uppercase font-black leading-none tracking-tight"
             style={{ fontSize: "clamp(2.8rem,8vw,6rem)", letterSpacing: "-0.04em" }}
           >
-            THE COURT&nbsp;
-            <span className="text-[#ff6b35]">IN MOTION</span>
+            {t.media.heroTitle1}&nbsp;
+            <span className="text-[#ff6b35]">{t.media.heroTitle2}</span>
           </h1>
           <p className="mt-4 text-white/60 max-w-xl text-base">
-            Every clip, every photo. The raw energy of Madina Basketball captured in real time.
+            {t.media.heroSubtitle}
           </p>
         </div>
       </section>
@@ -308,8 +311,8 @@ export default function MediaPage() {
         {tab === "highlights" && (
           <div>
             <div className="mb-10">
-              <p className="text-white/40 text-xs tracking-widest uppercase mb-1">Season 2025–26</p>
-              <h2 className="text-3xl font-black uppercase tracking-tight">Top Plays &amp; Reels</h2>
+              <p className="text-white/40 text-xs tracking-widest uppercase mb-1">{t.media.hlEyebrow}</p>
+              <h2 className="text-3xl font-black uppercase tracking-tight">{t.media.hlTitle}</h2>
             </div>
 
             {/* Featured (first 2 big clips) */}
@@ -332,10 +335,10 @@ export default function MediaPage() {
         {tab === "launch" && (
           <div>
             <div className="mb-10">
-              <p className="text-white/40 text-xs tracking-widest uppercase mb-1">June 22, 2025</p>
-              <h2 className="text-3xl font-black uppercase tracking-tight">Launch Day: Madina vs Kawukudi</h2>
+              <p className="text-white/40 text-xs tracking-widest uppercase mb-1">{t.media.launchEyebrow}</p>
+              <h2 className="text-3xl font-black uppercase tracking-tight">{t.media.launchTitle}</h2>
               <p className="text-white/50 mt-2 text-sm max-w-lg">
-                The day Madina Zurak Court officially opened its doors. Community, competition, and joy.
+                {t.media.launchSubtitle}
               </p>
             </div>
 
@@ -360,7 +363,7 @@ export default function MediaPage() {
             </div>
 
             <p className="text-white/30 text-xs text-center mt-6">
-              {LAUNCH_PHOTOS.length} photos. Click any to expand.
+              {t.media.launchCount.replace("{n}", String(LAUNCH_PHOTOS.length))}
             </p>
           </div>
         )}
@@ -369,10 +372,10 @@ export default function MediaPage() {
         {tab === "events" && (
           <div>
             <div className="mb-10">
-              <p className="text-white/40 text-xs tracking-widest uppercase mb-1">Madina Basketball</p>
-              <h2 className="text-3xl font-black uppercase tracking-tight">Events &amp; Announcements</h2>
+              <p className="text-white/40 text-xs tracking-widest uppercase mb-1">{t.media.eventsEyebrow}</p>
+              <h2 className="text-3xl font-black uppercase tracking-tight">{t.media.eventsTitle}</h2>
               <p className="text-white/50 mt-2 text-sm max-w-lg">
-                Tournaments, appreciation posts, and community milestones.
+                {t.media.eventsSubtitle}
               </p>
             </div>
 
@@ -411,10 +414,10 @@ export default function MediaPage() {
         {tab === "pickup" && (
           <div>
             <div className="mb-10">
-              <p className="text-white/40 text-xs tracking-widest uppercase mb-1">Community Action</p>
-              <h2 className="text-3xl font-black uppercase tracking-tight">Pickup &amp; Training</h2>
+              <p className="text-white/40 text-xs tracking-widest uppercase mb-1">{t.media.pickupEyebrow}</p>
+              <h2 className="text-3xl font-black uppercase tracking-tight">{t.media.pickupTitle}</h2>
               <p className="text-white/50 mt-2 text-sm max-w-lg">
-                Daily runs, youth sessions, and the journey that built the court.
+                {t.media.pickupSubtitle}
               </p>
             </div>
 
@@ -427,7 +430,7 @@ export default function MediaPage() {
             {/* Court journey photos */}
             <div className="mt-16">
               <h3 className="text-xl font-black uppercase tracking-tight mb-6 orange-rule">
-                The Build — Before &amp; After
+                {t.media.buildTitle}
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 auto-rows-[160px]">
                 {[
@@ -461,15 +464,15 @@ export default function MediaPage() {
       {/* ── CTA Strip ────────────────────────────────────────────────────── */}
       <section className="border-t border-white/8 bg-[#0d0d0d] py-14">
         <div className="container mx-auto px-6 lg:px-8 text-center">
-          <p className="text-white/40 text-xs tracking-widest uppercase mb-3">Get Involved</p>
+          <p className="text-white/40 text-xs tracking-widest uppercase mb-3">{t.media.ctaEyebrow}</p>
           <h3 className="text-2xl font-black uppercase tracking-tight mb-6">
-            Want to feature on this page?
+            {t.media.ctaTitle}
           </h3>
           <a
             href="/contact"
             className="inline-flex items-center gap-2 px-8 py-3 bg-[#ff6b35] text-white font-bold text-sm rounded-lg hover:bg-[#e55a2b] transition-colors"
           >
-            Contact Us
+            {t.media.ctaBtn}
           </a>
         </div>
       </section>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CourtGame from "@/components/play/CourtGame";
+import { getMessages } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Play — Madina Basketball",
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function PlayPage() {
+  const { t } = getMessages();
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#0c0b0a] text-white">
       <div
@@ -16,12 +18,12 @@ export default function PlayPage() {
       />
       <div className="relative mx-auto flex min-h-screen max-w-3xl flex-col px-4 pb-12 pt-8 sm:px-6 sm:pt-10">
         <header className="mb-6 text-center">
-          <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-[#ff6b35]">Madina Court · Play</p>
+          <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-[#ff6b35]">{t.play.eyebrow}</p>
           <h1 className="mt-2 font-[family-name:var(--font-poppins)] text-3xl font-black tracking-tight text-white sm:text-4xl">
-            Shoot on our court
+            {t.play.title}
           </h1>
           <p className="mt-2 text-sm text-white/50">
-            Red, blue, and yellow paint. The rim is 3.05 m. Stats stay on this device.
+            {t.play.subtitle}
           </p>
         </header>
         <CourtGame />
