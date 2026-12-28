@@ -3,6 +3,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { getMessages } from "@/lib/i18n/server";
 
+export const metadata = {
+  title: "Teams & Community",
+  description:
+    "The teams, programs and community behind Madina Basketball — Zurak, the Madina Old Gees, youth development and community events in Accra.",
+  alternates: { canonical: "/teams" },
+};
+
 export default function Teams() {
   const { t } = getMessages();
   const rivalryCardIcons = [Target, Users, Trophy];

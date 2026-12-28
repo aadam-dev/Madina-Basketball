@@ -11,6 +11,13 @@ const ROLE_META = [
   { id: "management", href: "/join?role=management", icon: Briefcase },
 ] as const;
 
+export const metadata = {
+  title: "Join Us",
+  description:
+    "Join Madina Basketball — register to play, volunteer, coach or help run the community court in Libya Quarters, Accra.",
+  alternates: { canonical: "/join" },
+};
+
 export default function JoinPage({
   searchParams,
 }: {

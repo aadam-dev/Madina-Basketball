@@ -3,6 +3,13 @@ import Image from "next/image";
 import GoogleSheetsEmbed from "@/components/GoogleSheetsEmbed";
 import { getMessages } from "@/lib/i18n/server";
 
+export const metadata = {
+  title: "Transparency",
+  description:
+    "Where the money goes: Madina Basketball's open fundraising, bill of quantities and spending for the community court renovation in Accra.",
+  alternates: { canonical: "/transparency" },
+};
+
 export default function Transparency() {
   const { t } = getMessages();
   const tp = t.formPages.transparency;

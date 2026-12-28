@@ -76,6 +76,13 @@ async function getTeamMembers(): Promise<TeamMember[]> {
   }
 }
 
+export const metadata = {
+  title: "Our Team",
+  description:
+    "Meet the people who build, run and maintain Madina Basketball — the volunteers and leads behind the community court in Madina, Accra.",
+  alternates: { canonical: "/team" },
+};
+
 export default async function Team() {
   const { t } = getMessages();
   const allMembers = await getTeamMembers();

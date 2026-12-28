@@ -3,6 +3,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { getMessages } from "@/lib/i18n/server";
 
+export const metadata = {
+  title: "Partners",
+  description:
+    "Partner with Madina Basketball — support a community-built court in Accra through sponsorship, donations and collaboration.",
+  alternates: { canonical: "/partners" },
+};
+
 export default function Partners() {
   const { t } = getMessages();
   const namedDonors = [

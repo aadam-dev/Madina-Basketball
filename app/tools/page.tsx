@@ -22,6 +22,13 @@ const SCOREKEEPING_META = [
   { icon: WifiOff, accent: "#22c55e" },
 ];
 
+export const metadata = {
+  title: "Game Tools",
+  description:
+    "Live scoreboard and game-management tools for Madina Basketball matches — stat sheets, team sheets and the court scoreboard.",
+  alternates: { canonical: "/tools" },
+};
+
 export default function ToolsPage() {
   const { t } = getMessages();
   const tools = t.tools.tools.map((tool, i) => ({ ...tool, ...TOOL_META[i] }));

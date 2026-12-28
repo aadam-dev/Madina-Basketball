@@ -2,6 +2,13 @@ import { Calendar, Clock, Users, CheckCircle, ArrowRight } from "lucide-react";
 import BookForm from "@/components/forms/BookForm";
 import { getMessages } from "@/lib/i18n/server";
 
+export const metadata = {
+  title: "Book the Court",
+  description:
+    "Reserve the Madina Basketball court for a game, practice or event in Libya Quarters, Accra. Check availability and request a booking.",
+  alternates: { canonical: "/book" },
+};
+
 export default function Book() {
   const { t } = getMessages();
   const tp = t.formPages.book;

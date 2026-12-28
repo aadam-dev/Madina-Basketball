@@ -4,6 +4,13 @@ import Image from "next/image";
 import ContactForm from "@/components/forms/ContactForm";
 import { getMessages } from "@/lib/i18n/server";
 
+export const metadata = {
+  title: "Contact",
+  description:
+    "Get in touch with Madina Basketball in Libya Quarters, Madina, Accra — questions, bookings, partnerships and volunteering.",
+  alternates: { canonical: "/contact" },
+};
+
 export default function Contact() {
   const { t } = getMessages();
   const tp = t.formPages.contact;

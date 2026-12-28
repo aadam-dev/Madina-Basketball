@@ -5,6 +5,13 @@ import AnimateIn from "@/components/AnimateIn";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import { getMessages } from "@/lib/i18n/server";
 
+export const metadata = {
+  title: "The Court",
+  description:
+    "Facilities at the Madina Basketball court in Libya Quarters, Accra — a fully renovated outdoor court open for training, pick-up games, bookings and events.",
+  alternates: { canonical: "/court" },
+};
+
 export default function Court() {
   const { t, locale } = getMessages();
   const featureIcons = [Ruler, CheckCircle, CheckCircle, CheckCircle, Users, Clock];

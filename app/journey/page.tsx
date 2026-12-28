@@ -15,6 +15,13 @@ const TIMELINE_PHASES = [
   "active", "active", "active", "active", "active",
 ] as const;
 
+export const metadata = {
+  title: "Our Journey",
+  description:
+    "From an abandoned lot to an active community court: the fundraising, renovation and launch story of Madina Basketball in Libya Quarters, Accra.",
+  alternates: { canonical: "/journey" },
+};
+
 export default function Journey() {
   const { t } = getMessages();
   const timelineEvents = t.journey.timeline.map((e, i) => ({

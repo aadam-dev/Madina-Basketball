@@ -4,6 +4,13 @@ import Image from "next/image";
 import AnimateIn from "@/components/AnimateIn";
 import { getMessages } from "@/lib/i18n/server";
 
+export const metadata = {
+  title: "Training",
+  description:
+    "Basketball training at Madina — coaching and development sessions for players of all levels at the community court in Libya Quarters, Accra.",
+  alternates: { canonical: "/training" },
+};
+
 export default function Training() {
   const { t } = getMessages();
   const focusIcons = [Target, Heart, Users, Trophy, Star, Calendar];

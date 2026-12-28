@@ -5,6 +5,13 @@ import AnimateIn from "@/components/AnimateIn";
 import SafeImage from "@/components/SafeImage";
 import { getMessages } from "@/lib/i18n/server";
 
+export const metadata = {
+  title: "About",
+  description:
+    "The story behind Madina Basketball — how a neighbourhood in Libya Quarters, Madina built and now runs its own basketball court, and the mission driving it.",
+  alternates: { canonical: "/about" },
+};
+
 export default function About() {
   const { t } = getMessages();
   return (
