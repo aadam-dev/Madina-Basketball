@@ -4,7 +4,7 @@ import RegisterForm from "@/components/forms/RegisterForm";
 import { ShareSignup } from "@/components/forms/ShareSignup";
 import { getMessages } from "@/lib/i18n/server";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://madinaball.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://madinabball.vercel.app";
 
 export const metadata: Metadata = {
   title: "Register to Play — Madina Basketball",

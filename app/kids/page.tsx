@@ -17,7 +17,7 @@ import { ShareSignup } from "@/components/forms/ShareSignup";
 import { KIDS_MAX_AGE, KIDS_MIN_AGE, KIDS_MONTHLY_FEE_GHS } from "@/lib/forms/policies";
 import { getMessages } from "@/lib/i18n/server";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://madinaball.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://madinabball.vercel.app";
 
 export const metadata: Metadata = {
   title: "Kids Basketball Training — Madina Minis",

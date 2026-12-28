@@ -258,12 +258,16 @@ export default function KidsEnrollForm() {
                       >
                         <TextInput tone={tone} id={`child_${index}_dob`} type="date" value={child.child_dob} onChange={(event) => setChild(index, "child_dob", event.target.value)} />
                       </Field>
-                      <Field tone={tone} label={tf.boyOrGirl} htmlFor={`child_${index}_gender`}>
-                        <SelectInput tone={tone} id={`child_${index}_gender`} value={child.child_gender} onChange={(event) => setChild(index, "child_gender", event.target.value)}>
-                          <option value="">{tf.preferNotSay}</option>
-                          <option value="male">{tf.boy}</option>
-                          <option value="female">{tf.girl}</option>
-                        </SelectInput>
+                      <Field tone={tone} label={tf.boyOrGirl} required error={errors[`child_${index}_gender`]}>
+                        <SegmentedChoice
+                          tone={tone}
+                          value={child.child_gender}
+                          onChange={(value) => setChild(index, "child_gender", value)}
+                          options={[
+                            { value: "male", label: tf.boy },
+                            { value: "female", label: tf.girl },
+                          ]}
+                        />
                       </Field>
                     </div>
                     <Field tone={tone} label={tf.school} htmlFor={`child_${index}_school`} hint={tf.schoolHint}>

@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clientIp, rateLimit } from "@/lib/forms/rate-limit";
+import { getSession } from "@/lib/auth";
+import { sendVisitTelegramAlert } from "@/lib/telegram";
+import { countryName, decodeHeader, describeSource, isBot, languageName } from "@/lib/visits/describe";
+import { visitHistory } from "@/lib/visits/history";
 import { parseUserAgent } from "@/lib/visits/parse-ua";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
@@ -36,24 +40,52 @@ export async function POST(request: NextRequest) {
   const screen = typeof body.screen === "string" ? body.screen.slice(0, 40) : null;
   const userAgent = request.headers.get("user-agent");
   const parsed = parseUserAgent(userAgent);
+  const ipValue = ip === "unknown" ? null : ip.slice(0, 80);
+  const country = request.headers.get("x-vercel-ip-country")?.slice(0, 8) || null;
+  const city = decodeHeader(request.headers.get("x-vercel-ip-city"));
 
   const { error } = await supabaseAdmin.from("site_visits").insert({
     path,
     referrer,
-    ip: ip === "unknown" ? null : ip.slice(0, 80),
+    ip: ipValue,
     user_agent: userAgent ? userAgent.slice(0, 500) : null,
     browser: parsed.browser,
     os: parsed.os,
     device: parsed.device,
     language,
     screen,
-    country: request.headers.get("x-vercel-ip-country")?.slice(0, 8) || null,
-    city: request.headers.get("x-vercel-ip-city")?.slice(0, 80) || null,
+    country,
+    city,
   });
 
   if (error) {
     console.error("visit insert failed", error.message);
     return NextResponse.json({ ok: true });
+  }
+
+  // Only real visitors to the live site: no bots, no signed-in admins, no local development.
+  // The shared cap stops a flood of requests from flooding the chat.
+  if (process.env.VERCEL_ENV === "production" && !isBot(userAgent)) {
+    try {
+      const [session, history] = await Promise.all([getSession(), visitHistory(ipValue, userAgent, path)]);
+      if (!session && !history.repeat && rateLimit("telegram-visits", 20, 60_000)) {
+        await sendVisitTelegramAlert({
+          pages: history.pages,
+          source: describeSource(path, referrer, userAgent, request.headers.get("host")),
+          ip: ipValue,
+          city,
+          country: countryName(country),
+          device: parsed.device,
+          os: parsed.os,
+          browser: parsed.browser,
+          screen,
+          language: languageName(language),
+          lastSeen: history.lastSeen,
+        });
+      }
+    } catch (err) {
+      console.error("telegram visit alert failed", err instanceof Error ? err.message : err);
+    }
   }
 
   return NextResponse.json({ ok: true });

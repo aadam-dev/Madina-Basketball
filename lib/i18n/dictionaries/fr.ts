@@ -1709,7 +1709,7 @@ const fr: Messages = {
                 { text: "Pays ou ville approximatifs lorsque notre hébergeur les fournit" },
               ],
             },
-            { kind: "p", text: "Ces visites de pages sont stockées dans notre propre base de données pour l'équipe du terrain. Nous ne les vendons pas et ne les envoyons pas à Google Analytics. Les pages d'administration ne sont pas comptabilisées." },
+            { kind: "p", text: "Ces visites de pages sont stockées dans notre propre base de données pour l'équipe du terrain, qui reçoit aussi une alerte privée sur Telegram avec ces détails. Nous ne les vendons pas et ne les envoyons pas à Google Analytics. Les pages d'administration ne sont pas comptabilisées." },
           ],
         },
         {

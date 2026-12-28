@@ -1627,7 +1627,7 @@ const en = {
                 { text: "Approximate country or city when our host provides it" },
               ],
             },
-            { kind: "p", text: "These page visits are stored in our own database for the court team. We do not sell them, and we do not send them to Google Analytics. Admin pages are not counted." },
+            { kind: "p", text: "These page visits are stored in our own database for the court team, who also get a private alert on Telegram with these details. We do not sell them, and we do not send them to Google Analytics. Admin pages are not counted." },
           ],
         },
         {

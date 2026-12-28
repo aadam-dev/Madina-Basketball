@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import bcrypt from 'bcryptjs';
 import { isValidEmail, sanitizeString } from './utils/validation';
@@ -8,6 +9,36 @@ const SESSION_DURATION = 60 * 60 * 24 * 7; // 7 days
 export interface AdminSession {
   email: string;
   expiresAt: number;
+}
+
+/**
+ * Sessions are signed so the cookie cannot be made up or edited in the browser.
+ * The key comes from a secret only the server holds. Set ADMIN_SESSION_SECRET
+ * to use a dedicated one; changing either signs every admin out.
+ */
+function sessionKey(): Buffer {
+  const secret = process.env.ADMIN_SESSION_SECRET?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!secret) throw new Error('No server secret is set for signing admin sessions');
+  return createHmac('sha256', secret).update('madina-admin-session-v1').digest();
+}
+
+function signature(payload: string): Buffer {
+  return createHmac('sha256', sessionKey()).update(payload).digest();
+}
+
+export function encodeSession(session: AdminSession): string {
+  const payload = Buffer.from(JSON.stringify(session)).toString('base64url');
+  return `${payload}.${signature(payload).toString('base64url')}`;
+}
+
+/** Returns null unless the signature matches. */
+export function decodeSession(value: string): AdminSession | null {
+  const [payload, given, extra] = value.split('.');
+  if (!payload || !given || extra !== undefined) return null;
+  const expected = signature(payload);
+  const actual = Buffer.from(given, 'base64url');
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
+  return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as AdminSession;
 }
 
 /**
@@ -62,13 +93,13 @@ export async function verifyAdminCredentials(email: string, password: string): P
  * Create a session for authenticated admin
  * 
  * Creates an httpOnly cookie session that expires after SESSION_DURATION.
- * The session is stored as JSON in a secure cookie that cannot be accessed
- * by JavaScript (httpOnly), preventing XSS attacks.
+ * The session is signed, and stored in a cookie that page scripts cannot read.
  * 
  * @param email - Admin email address
  * @returns Sanitized email address
  * 
  * Security features:
+ * - signed: A made-up or edited cookie is refused
  * - httpOnly: Cookie not accessible via JavaScript
  * - secure: Only sent over HTTPS in production
  * - sameSite: 'strict' prevents CSRF attacks
@@ -84,7 +115,7 @@ export async function createSession(email: string): Promise<string> {
   };
 
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, JSON.stringify(session), {
+  cookieStore.set(SESSION_COOKIE_NAME, encodeSession(session), {
     httpOnly: true, // Prevent JavaScript access (XSS protection)
     secure: process.env.NODE_ENV === 'production', // HTTPS only in production
     sameSite: 'strict', // CSRF protection - cookie only sent on same-site requests
@@ -99,7 +130,7 @@ export async function createSession(email: string): Promise<string> {
  * Get current admin session from cookie
  * 
  * Validates the session by checking:
- * - Session exists and is valid JSON
+ * - Session exists and its signature is valid
  * - Session structure is correct (email and expiresAt present)
  * - Session has not expired
  * - Email in session matches a valid admin email
@@ -115,8 +146,9 @@ export async function getSession(): Promise<AdminSession | null> {
   }
 
   try {
-    const session: AdminSession = JSON.parse(sessionCookie.value);
-    
+    const session = decodeSession(sessionCookie.value);
+    if (!session) return null;
+
     // Validate session structure - must have email and expiration
     if (!session.email || !session.expiresAt) {
       return null;

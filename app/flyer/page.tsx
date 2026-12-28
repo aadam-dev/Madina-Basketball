@@ -55,7 +55,7 @@ const ANN_DEFAULTS: AnnouncementData = {
   headline: "Registration Now Open",
   body: "Season 2 registration is officially open. All players must sign up before the deadline to secure their spot on the court.",
   date: "Deadline: January 15, 2026",
-  cta: "Register at madinaball.vercel.app",
+  cta: "Register at madinabball.vercel.app",
 };
 
 interface TierConfig { key: TierKey; label: string; color: string; bg: string; dark: boolean; }
@@ -371,7 +371,7 @@ function drawAnnouncement(
   // Website — centre
   ctx.fillStyle = "rgba(255,255,255,0.28)";
   ctx.font = "17px Arial, sans-serif"; ctx.textAlign = "center";
-  ctx.fillText("madinaball.vercel.app", W / 2, H - 74);
+  ctx.fillText("madinabball.vercel.app", W / 2, H - 74);
   ctx.fillStyle = tier.color;
   ctx.font = "bold 20px Arial, sans-serif";
   ctx.fillText("@madinabball", W / 2, H - 48);

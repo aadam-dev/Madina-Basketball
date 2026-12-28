@@ -282,14 +282,14 @@ export default function RegisterForm() {
                   }}
                 />
               </Field>
-              <Field tone={tone} label={tf.gender} error={errors.gender}>
+              <Field tone={tone} label={tf.gender} required error={errors.gender}>
                 <SegmentedChoice
                   tone={tone}
                   value={form.gender}
                   onChange={(value) => set("gender", value)}
                   options={GENDERS.map((gender) => ({
                     value: gender,
-                    label: gender === "prefer_not_to_say" ? tf.skip : (t.forms.labels.genders[gender] ?? gender),
+                    label: t.forms.labels.genders[gender] ?? gender,
                   }))}
                 />
               </Field>
