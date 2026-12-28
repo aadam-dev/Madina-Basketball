@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n/client";
 
 type Phase = "planning" | "renovation" | "active";
 
@@ -12,6 +13,7 @@ interface TimelineEvent {
   phase: Phase;
   href?: string;
   linkLabel?: string;
+  isToday?: boolean;
 }
 
 interface Props {
@@ -49,6 +51,12 @@ const phaseConfig: Record<Phase, {
 };
 
 export default function JourneyTimeline({ events }: Props) {
+  const { t } = useI18n();
+  const phaseLabels: Record<Phase, string> = {
+    planning: t.journey.phasePlanning,
+    renovation: t.journey.phaseRenovation,
+    active: t.journey.phaseActive,
+  };
   const [filter, setFilter] = useState<Phase | null>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -98,7 +106,7 @@ export default function JourneyTimeline({ events }: Props) {
               : "border-white/10 text-white/35 hover:border-white/20 hover:text-white/60"
           }`}
         >
-          All
+          {t.journey.filterAll}
         </button>
         {(["planning", "renovation", "active"] as Phase[]).map((phase) => {
           const cfg = phaseConfig[phase];
@@ -114,7 +122,7 @@ export default function JourneyTimeline({ events }: Props) {
               }`}
             >
               <span className={`w-2 h-2 rounded-full flex-shrink-0 ${cfg.dot}`} />
-              {cfg.label}
+              {phaseLabels[phase]}
             </button>
           );
         })}
@@ -126,7 +134,7 @@ export default function JourneyTimeline({ events }: Props) {
         <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-white/12 to-transparent md:-translate-x-px animate-draw-line" />
 
         {events.map((event, i) => {
-          const isToday  = event.date === "Today";
+          const isToday  = event.isToday ?? event.date === "Today";
           const cfg      = phaseConfig[event.phase];
           const dimmed   = filter !== null && filter !== event.phase;
           const isEven   = i % 2 === 0;
@@ -167,7 +175,7 @@ export default function JourneyTimeline({ events }: Props) {
                   {isToday && (
                     <span className="pill bg-green-500/15 text-green-400 border border-green-500/25 text-[0.55rem] flex-shrink-0 mt-0.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                      Now
+                      {t.journey.nowBadge}
                     </span>
                   )}
                 </div>

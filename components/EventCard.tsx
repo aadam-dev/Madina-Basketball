@@ -1,5 +1,8 @@
+"use client";
+
 import { Calendar, Clock, MapPin, Users, ArrowRight } from "lucide-react";
 import Image from "next/image";
+import { useI18n } from "@/lib/i18n/client";
 
 interface Event {
   id: string;
@@ -20,8 +23,9 @@ interface EventCardProps {
 }
 
 export default function EventCard({ event }: EventCardProps) {
+  const { t } = useI18n();
   const eventDate = new Date(event.date);
-  const formattedDate = eventDate.toLocaleDateString("en-US", {
+  const formattedDate = eventDate.toLocaleDateString(t.common.dateLocale, {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -48,7 +52,7 @@ export default function EventCard({ event }: EventCardProps) {
           {event.status === "upcoming" && (
             <span className="pill bg-green-500/15 text-green-400 border border-green-500/25 text-[0.6rem]">
               <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-              Upcoming
+              {t.eventCard.upcoming}
             </span>
           )}
         </div>
@@ -87,7 +91,7 @@ export default function EventCard({ event }: EventCardProps) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-[#ff6b35] font-bold text-xs uppercase tracking-wider hover:gap-2.5 transition-all"
           >
-            Register <ArrowRight className="w-3.5 h-3.5" />
+            {t.eventCard.register} <ArrowRight className="w-3.5 h-3.5" />
           </a>
         )}
       </div>

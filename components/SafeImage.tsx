@@ -1,9 +1,13 @@
 /**
- * SafeImage Component
- * 
- * Wraps Next.js Image component with error handling for missing images.
- * Shows a placeholder when image fails to load.
- * 
+ * SafeImage
+ *
+ * next/image wrapper that fails gracefully. It catches two failure modes:
+ *  - a request error (404 etc.) via onError, and
+ *  - a file that returns 200 but can't decode (e.g. a truncated upload),
+ *    which it detects by a decoded naturalWidth of 0 on load.
+ * In either case it shows a branded dark placeholder instead of a broken
+ * image, and it self-heals once a valid file is in place.
+ *
  * @component
  */
 
@@ -11,7 +15,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Users } from "lucide-react";
+import { ImageOff } from "lucide-react";
 
 interface SafeImageProps {
   src: string | null | undefined;
@@ -19,9 +23,15 @@ interface SafeImageProps {
   fill?: boolean;
   width?: number;
   height?: number;
+  sizes?: string;
+  priority?: boolean;
   className?: string;
+  /** Extra classes for the fallback wrapper (e.g. rounding to match the slot). */
+  fallbackClassName?: string;
   placeholderSize?: "sm" | "md" | "lg";
 }
+
+const iconSize = { sm: "w-6 h-6", md: "w-8 h-8", lg: "w-10 h-10" } as const;
 
 export default function SafeImage({
   src,
@@ -29,47 +39,36 @@ export default function SafeImage({
   fill = false,
   width,
   height,
+  sizes,
+  priority,
   className = "",
+  fallbackClassName = "",
   placeholderSize = "md",
 }: SafeImageProps) {
   const [hasError, setHasError] = useState(false);
 
-  // Size mappings for placeholder icons
-  const sizeMap = {
-    sm: "w-16 h-16",
-    md: "w-24 h-24",
-    lg: "w-32 h-32",
-  };
-
   if (hasError || !src) {
     return (
-      <div className={`absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/10 to-secondary/10 ${className}`}>
-        <Users className={`${sizeMap[placeholderSize]} text-gray-300`} />
+      <div
+        className={`flex items-center justify-center bg-[#141414] ${fill ? "absolute inset-0" : "h-full w-full"} ${fallbackClassName}`}
+        aria-label={alt}
+        role="img"
+      >
+        <ImageOff className={`${iconSize[placeholderSize]} text-white/20`} />
       </div>
     );
   }
 
-  if (fill) {
-    return (
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        className={className}
-        onError={() => setHasError(true)}
-      />
-    );
-  }
+  const common = {
+    src,
+    alt,
+    className,
+    onError: () => setHasError(true),
+    onLoad: (e: React.SyntheticEvent<HTMLImageElement>) => {
+      if (e.currentTarget.naturalWidth === 0) setHasError(true);
+    },
+  };
 
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      width={width}
-      height={height}
-      className={className}
-      onError={() => setHasError(true)}
-    />
-  );
+  if (fill) return <Image {...common} fill sizes={sizes} priority={priority} />;
+  return <Image {...common} width={width} height={height} sizes={sizes} priority={priority} />;
 }
-

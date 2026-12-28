@@ -1,5 +1,7 @@
 'use client';
 
+import { useI18n } from '@/lib/i18n/client';
+
 interface GoogleSheetsEmbedProps {
   sheetUrl: string;
   title?: string;
@@ -13,6 +15,7 @@ export default function GoogleSheetsEmbed({
   className = '',
   height = '600px',
 }: GoogleSheetsEmbedProps) {
+  const { t } = useI18n();
   // Convert Google Sheets URL to embed format
   // Example: https://docs.google.com/spreadsheets/d/SHEET_ID/edit?gid=GID#gid=GID
   // To: https://docs.google.com/spreadsheets/d/SHEET_ID/preview?gid=GID
@@ -63,7 +66,7 @@ export default function GoogleSheetsEmbed({
         />
       </div>
       <p className="text-xs text-gray-500 mt-2">
-        💡 <strong>Note:</strong> If the dashboard doesn't load, make sure the Google Sheet is set to "Anyone with the link can view"
+        💡 <strong>{t.forms.sheets.noteLabel}</strong> {t.forms.sheets.note}
       </p>
     </div>
   );

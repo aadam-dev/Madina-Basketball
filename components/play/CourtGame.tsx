@@ -20,6 +20,7 @@ import {
   type Result,
   type Spot,
 } from "./shotPhysics";
+import { useI18n } from "@/lib/i18n/client";
 
 type Mode = "court" | "contest" | "pickup";
 
@@ -52,15 +53,6 @@ const STORAGE_KEY = "madina-play-stats-v2";
 const DEG = Math.PI / 180;
 const CAM_POS = { x: 0, y: 5.35, z: 17.2 };
 const LOOK = { x: 0, y: 1.55, z: 2.4 };
-
-const RESULT_COPY: Record<Result, string> = {
-  swish: "Swish",
-  iron: "Off the iron",
-  rim: "Front rim",
-  brick: "Off the glass",
-  airball: "Airball",
-  short: "Short",
-};
 
 const emptyStats = (): Stats => ({
   makes: 0,
@@ -473,6 +465,9 @@ function defenderAt(spot: Spot, time: number, reduce: boolean) {
 }
 
 export default function CourtGame() {
+  const { t, locale } = useI18n();
+  const tRef = useRef(t);
+  tRef.current = t;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const staticRef = useRef<HTMLCanvasElement | null>(null);
@@ -499,7 +494,7 @@ export default function CourtGame() {
   const [aimX, setAimX] = useState(0);
   const [pace, setPace] = useState(1);
   const [theta, setTheta] = useState(52 * DEG);
-  const [message, setMessage] = useState("Drag toward the rim. The arc is the shot.");
+  const [message, setMessage] = useState(t.play.msgDefault);
   const [pocketIn, setPocketIn] = useState(true);
   const [stats, setStats] = useState<Stats>(emptyStats);
   const [contestScore, setContestScore] = useState(0);
@@ -557,22 +552,23 @@ export default function CourtGame() {
       saveStats(next);
       return next;
     });
+    const rc = tRef.current.play.resultCopy;
     if (modeRef.current === "contest") {
       if (made) setContestScore((s) => s + play.points);
       setContestSpot((i) => (i + 1) % CONTEST_IDS.length);
-      setMessage(`${RESULT_COPY[play.result]} · +${made ? play.points : 0}`);
+      setMessage(`${rc[play.result]} · +${made ? play.points : 0}`);
     } else if (modeRef.current === "pickup") {
       if (made) {
         setPickupScore((s) => {
           const you = s.you + 1;
-          setMessage(you >= 5 ? "You win · first to 5" : `${RESULT_COPY[play.result]} · ${you}–${s.them}`);
+          setMessage(you >= 5 ? tRef.current.play.msgYouWin : `${rc[play.result]} · ${you}–${s.them}`);
           return { ...s, you };
         });
       } else {
-        setMessage(RESULT_COPY[play.result]);
+        setMessage(rc[play.result]);
       }
     } else {
-      setMessage(RESULT_COPY[play.result]);
+      setMessage(rc[play.result]);
     }
     window.setTimeout(() => {
       playRef.current = null;
@@ -582,7 +578,7 @@ export default function CourtGame() {
   const shoot = useCallback(() => {
     if (playRef.current && !playRef.current.done) return;
     if (modeRef.current === "contest" && !contestActiveRef.current) {
-      setMessage("Start the 45 seconds first.");
+      setMessage(tRef.current.play.msgStartContest);
       return;
     }
     const spot = spotRef.current;
@@ -594,12 +590,12 @@ export default function CourtGame() {
       if (gap < 1.45) {
         aim += (Math.random() - 0.5) * 0.2;
         pc *= 0.97;
-        setMessage("Contested");
+        setMessage(tRef.current.play.msgContested);
       }
     }
     const flight = fly(releaseFor(spot, aim, thetaRef.current, pc));
     if (!flight) {
-      setMessage("That release never reaches the rim.");
+      setMessage(tRef.current.play.msgNeverReaches);
       return;
     }
     playRef.current = {
@@ -753,12 +749,12 @@ export default function CourtGame() {
     setTheta(52 * DEG);
     setMessage(
       mode === "court"
-        ? "Pick a spot. Drag to change the release."
+        ? t.play.msgCourt
         : mode === "contest"
-          ? "Five spots. The pocket moves. 45 seconds."
-          : "First to 5. A close defender knocks the release.",
+          ? t.play.msgContest
+          : t.play.msgPickup,
     );
-  }, [mode]);
+  }, [mode, locale, t]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -840,7 +836,7 @@ export default function CourtGame() {
     setContestSpot(0);
     setAimX((Math.random() - 0.5) * 0.1);
     setPace(1 + (Math.random() - 0.5) * 0.02);
-    setMessage("Find the pocket.");
+    setMessage(tRef.current.play.msgFindPocket);
   };
 
   useEffect(() => {
@@ -856,9 +852,9 @@ export default function CourtGame() {
           <div className="flex flex-wrap gap-1.5">
             {(
               [
-                ["court", "Court"],
-                ["contest", "Contest"],
-                ["pickup", "Pickup"],
+                ["court", t.play.modeCourt],
+                ["contest", t.play.modeContest],
+                ["pickup", t.play.modePickup],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -881,12 +877,12 @@ export default function CourtGame() {
                 {contestLeft}s
               </span>
             ) : mode === "pickup" ? (
-              <span>You {pickupScore.you} / 5</span>
+              <span>{t.play.you} {pickupScore.you} / 5</span>
             ) : (
               <span className="text-xs text-white/70">
                 {activeSpot.meters.toFixed(1)} m
                 <span className="mx-1.5 text-white/30">·</span>
-                {activeSpot.points === 1 ? "free throw" : `${activeSpot.points} pts`}
+                {activeSpot.points === 1 ? t.play.freeThrow : `${activeSpot.points} ${t.play.pts}`}
               </span>
             )}
           </div>
@@ -896,13 +892,13 @@ export default function CourtGame() {
           <canvas
             ref={canvasRef}
             className="absolute inset-0 block h-full w-full touch-none select-none"
-            aria-label="Madina outdoor court. Drag to aim a shot at the 3.05 metre rim."
+            aria-label={t.play.canvasAria}
           />
         </div>
 
         <p className="mt-3 text-center text-sm font-semibold tracking-wide text-[#ffd23f]">{message}</p>
         <p className="mt-1 text-center text-[11px] uppercase tracking-[0.14em] text-white/40">
-          {activeSpot.name} · {pocketIn ? "release is in" : "release misses"} · rim 3.05 m
+          {t.play.spotNames[activeSpot.id] ?? activeSpot.name} · {pocketIn ? t.play.releaseIn : t.play.releaseMisses} · {t.play.rimLabel}
         </p>
 
         {mode === "court" ? (
@@ -916,7 +912,7 @@ export default function CourtGame() {
                   s.id === spotId ? "bg-[#ff6b35] text-white" : "bg-white/8 text-white/60"
                 }`}
               >
-                {s.name}
+                {t.play.spotNames[s.id] ?? s.name}
               </button>
             ))}
           </div>
@@ -924,7 +920,7 @@ export default function CourtGame() {
 
         <div className="mt-3 flex items-end gap-3 sm:gap-4">
           <Meter
-            label="Line"
+            label={t.play.meterLine}
             value={aimX}
             display={aimX === 0 ? "0" : `${aimX > 0 ? "R" : "L"} ${Math.abs(Math.round(aimX * 100))}`}
             min={-0.55}
@@ -938,10 +934,10 @@ export default function CourtGame() {
             onClick={shoot}
             className="flex h-14 min-w-[7.5rem] shrink-0 items-center justify-center rounded-2xl bg-[#ff6b35] text-base font-black uppercase tracking-wider text-white shadow-[0_8px_24px_rgba(255,107,53,0.35)] hover:bg-[#e55a2b] sm:h-16 sm:min-w-[8.5rem]"
           >
-            Shoot
+            {t.play.shoot}
           </button>
           <Meter
-            label="Pace"
+            label={t.play.meterPace}
             value={pace}
             display={`${Math.round(pace * 100)}`}
             min={0.9}
@@ -956,7 +952,7 @@ export default function CourtGame() {
             onClick={startContest}
             className="mt-3 w-full rounded-full bg-white/10 py-2.5 text-xs font-bold uppercase tracking-wide text-white hover:bg-white/15"
           >
-            Start 45s
+            {t.play.start45}
           </button>
         ) : null}
       </div>
@@ -964,10 +960,10 @@ export default function CourtGame() {
       <div className="mt-4 flex items-baseline justify-between gap-2 border-t border-white/10 pt-3 text-center">
         {(
           [
-            ["Makes", stats.makes],
-            ["FG%", `${accuracy}%`],
-            ["Streak", stats.streak],
-            ["Best", stats.bestStreak],
+            [t.play.statMakes, stats.makes],
+            [t.play.statFG, `${accuracy}%`],
+            [t.play.statStreak, stats.streak],
+            [t.play.statBest, stats.bestStreak],
           ] as const
         ).map(([label, value]) => (
           <div key={label} className="min-w-0 flex-1">

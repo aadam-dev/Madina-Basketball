@@ -2,18 +2,27 @@
 
 import { useRef, useState, useCallback, useEffect } from "react";
 import Image from "next/image";
-import { MoveHorizontal } from "lucide-react";
+import { MoveHorizontal, ImageOff } from "lucide-react";
 
 interface Props {
   before: string;
   after: string;
   beforeAlt?: string;
   afterAlt?: string;
+  /** Shown in the "before" pane when the before image is missing or can't decode. */
+  beforeMissingLabel?: string;
 }
 
-export default function BeforeAfterSlider({ before, after, beforeAlt = "Before", afterAlt = "After" }: Props) {
+export default function BeforeAfterSlider({
+  before,
+  after,
+  beforeAlt = "Before",
+  afterAlt = "After",
+  beforeMissingLabel = "Before photo coming soon",
+}: Props) {
   const [position, setPosition] = useState(50); // 0–100 %
   const [dragging, setDragging] = useState(false);
+  const [beforeOk, setBeforeOk] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const update = useCallback((clientX: number) => {
@@ -56,7 +65,26 @@ export default function BeforeAfterSlider({ before, after, beforeAlt = "Before",
         className="absolute inset-0 overflow-hidden"
         style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
       >
-        <Image src={before} alt={beforeAlt} fill className="object-cover grayscale brightness-75" unoptimized />
+        {beforeOk ? (
+          <Image
+            src={before}
+            alt={beforeAlt}
+            fill
+            className="object-cover grayscale brightness-75"
+            unoptimized
+            onError={() => setBeforeOk(false)}
+            onLoad={(e) => {
+              // A truncated/undecodable file still returns 200, so onError never
+              // fires; catch it by the decoded size instead.
+              if ((e.currentTarget as HTMLImageElement).naturalWidth === 0) setBeforeOk(false);
+            }}
+          />
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#141414] text-center">
+            <ImageOff className="h-7 w-7 text-white/25" />
+            <span className="max-w-[12rem] px-4 text-xs font-semibold text-white/35">{beforeMissingLabel}</span>
+          </div>
+        )}
         <div className="absolute top-3 left-3 z-20 bg-black/60 backdrop-blur-sm border border-white/20 text-white/60 text-[0.6rem] font-black uppercase tracking-widest px-2.5 py-1 rounded">
           Before
         </div>
