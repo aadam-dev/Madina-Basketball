@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { X, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
+import SafeImage from "@/components/SafeImage";
 
 /* ─── Data ───────────────────────────────────────────────────────────────── */
 
@@ -446,7 +447,7 @@ export default function MediaPage() {
                   { src: "/images/journey/after/hero-court-sunset-aerial.jpg",  alt: "Aerial sunset view" },
                 ].map((photo, i) => (
                   <div key={i} className="photo-card rounded-lg">
-                    <Image
+                    <SafeImage
                       src={photo.src}
                       alt={photo.alt}
                       fill

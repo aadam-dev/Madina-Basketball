@@ -5,6 +5,7 @@ import YouTubeEmbed from "@/components/YouTubeEmbed";
 import GoogleSheetsEmbed from "@/components/GoogleSheetsEmbed";
 import JourneyTimeline from "@/components/JourneyTimeline";
 import AnimateIn from "@/components/AnimateIn";
+import SafeImage from "@/components/SafeImage";
 import { getVideo } from "@/lib/videos";
 import { getMessages } from "@/lib/i18n/server";
 
@@ -36,7 +37,7 @@ export default function Journey() {
         <div className="hidden lg:flex absolute right-0 top-0 h-full w-[48%] pointer-events-none">
           {/* Before (left half of image strip) */}
           <div className="relative w-1/2 h-full grayscale brightness-50">
-            <Image
+            <SafeImage
               src="/images/journey/before/abandoned-court.jpg"
               alt="Before renovation"
               fill
@@ -97,10 +98,10 @@ export default function Journey() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="relative aspect-video rounded-xl overflow-hidden bg-[#111] border border-white/8">
-                <Image
+                <SafeImage
                   src="/images/journey/before/abandoned-court.jpg"
                   alt="Before renovation"
-                  fill className="object-cover" unoptimized
+                  fill className="object-cover"
                 />
               </div>
               <div className="relative aspect-video rounded-xl overflow-hidden bg-[#111] border border-white/8">

@@ -6,7 +6,7 @@ import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import { getMessages } from "@/lib/i18n/server";
 
 export default function Court() {
-  const { t } = getMessages();
+  const { t, locale } = getMessages();
   const featureIcons = [Ruler, CheckCircle, CheckCircle, CheckCircle, Users, Clock];
   const features = t.court.features.map((f, i) => ({ icon: featureIcons[i], ...f }));
   const rules = t.court.rules;
@@ -81,6 +81,7 @@ export default function Court() {
               after="/images/journey/after/completed-evening.jpg"
               beforeAlt="Abandoned court before renovation"
               afterAlt="Renovated Madina Basketball court"
+              beforeMissingLabel={locale === "fr" ? "Photo « avant » bientôt disponible" : "Before photo coming soon"}
             />
           </AnimateIn>
         </div>

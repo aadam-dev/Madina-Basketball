@@ -2,6 +2,7 @@ import { Target, Heart, Users, Shield, ArrowRight, Eye, Home, Unlock } from "luc
 import Link from "next/link";
 import Image from "next/image";
 import AnimateIn from "@/components/AnimateIn";
+import SafeImage from "@/components/SafeImage";
 import { getMessages } from "@/lib/i18n/server";
 
 export default function About() {
@@ -94,7 +95,7 @@ export default function About() {
         <div className="container mx-auto px-6 lg:px-8 max-w-6xl">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <AnimateIn from="left" className="relative aspect-[4/3] rounded-2xl overflow-hidden order-2 lg:order-1">
-              <Image
+              <SafeImage
                 src="/images/journey/before/abandoned-court.jpg"
                 alt="The court before renovation, 2024"
                 fill
