@@ -1,7 +1,9 @@
 "use client";
 
-import { ReactLenis } from "lenis/react";
+import { ReactLenis, useLenis } from "lenis/react";
 import { useReducedMotion } from "motion/react";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 /**
  * Site-wide Lenis smooth scroll for public routes.
@@ -13,7 +15,25 @@ import { useReducedMotion } from "motion/react";
  *
  * Because it mounts as `root`, any descendant can reach the instance with
  * `useLenis()` (e.g. FloatingActions' back-to-top).
+ *
+ * The native CSS smooth-scroll conflict is handled in globals.css: Lenis adds
+ * `.lenis.lenis-smooth` to <html>, which forces `scroll-behavior: auto`.
  */
+
+/**
+ * Lenis keeps its scroll position across App Router navigations (it stays
+ * mounted), so without this a new page would open wherever the last one was
+ * scrolled to. Reset to the top on every path change.
+ */
+function ScrollReset() {
+  const pathname = usePathname();
+  const lenis = useLenis();
+  useEffect(() => {
+    lenis?.scrollTo(0, { immediate: true });
+  }, [pathname, lenis]);
+  return null;
+}
+
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion();
 
@@ -29,6 +49,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         touchMultiplier: 1.5,
       }}
     >
+      <ScrollReset />
       {children}
     </ReactLenis>
   );

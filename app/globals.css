@@ -17,6 +17,14 @@
 /* ─── Base ───────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+
+/* Lenis smooth-scroll integration (official recommended styles). When Lenis is
+   driving the scroll it owns the smoothing, so native CSS smooth-scroll is
+   turned off to stop the two fighting over wheel and anchor scrolls. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
 body {
   font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: #1a1a1a;
@@ -187,6 +195,17 @@ h5, h6 { font-weight: 600; }
 }
 .animate-scroll-cue { animation: scrollCue 2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 
+/* Page-enter transition (per-navigation, via template.tsx).
+   Pure CSS so content is never hidden waiting on JS/hydration, there is no
+   reduced-motion hydration branch, and — crucially — no transform is left on
+   the wrapper after it finishes (default fill-mode), so `position: fixed`
+   descendants (lightboxes, modals) keep anchoring to the viewport. */
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-enter { animation: pageEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+
 /* Hide the native pointer only when the custom cursor is active (desktop pointer). */
 html.has-custom-cursor,
 html.has-custom-cursor a,
@@ -194,6 +213,8 @@ html.has-custom-cursor button,
 html.has-custom-cursor [data-cursor] { cursor: none; }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .page-enter,
   .animate-scroll-cue,
   .animate-marquee,
   .animate-pulse-slow,

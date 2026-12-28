@@ -1,29 +1,24 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { motion, useReducedMotion } from "motion/react";
-import { EASE, DURATION } from "@/lib/motion";
 
 /**
- * App Router `template.tsx` remounts on every navigation, so a mount
- * animation here gives a clean page-enter transition without relying on
- * flaky AnimatePresence exit animations. Admin (CMS) routes and reduced-motion
- * users render plainly — no transition.
+ * App Router `template.tsx` remounts on every navigation, so the `.page-enter`
+ * CSS animation replays on each page as a clean enter transition.
+ *
+ * It is deliberately CSS-driven rather than a Framer `motion.div`:
+ *  - content is never server-rendered at `opacity: 0`, so it shows even if JS
+ *    is slow or fails,
+ *  - there is no `useReducedMotion()` branch, so no hydration mismatch
+ *    (reduced-motion is handled purely in CSS), and
+ *  - no transform lingers on the wrapper after the animation, so
+ *    `position: fixed` / `sticky` descendants (lightboxes, modals, sticky
+ *    panels) keep anchoring to the viewport.
+ *
+ * Admin (CMS) routes render plainly — no transition.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const reduced = useReducedMotion();
-  const isAdmin = pathname?.startsWith("/admin");
-
-  if (reduced || isAdmin) return <>{children}</>;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: DURATION.fast, ease: EASE }}
-    >
-      {children}
-    </motion.div>
-  );
+  if (pathname?.startsWith("/admin")) return <>{children}</>;
+  return <div className="page-enter">{children}</div>;
 }
