@@ -1,5 +1,5 @@
 // Service Worker for Madina Basketball - Offline Support
-const CACHE_NAME = 'madina-basketball-v1';
+const CACHE_NAME = 'madina-basketball-v2';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to cache immediately on install
@@ -58,6 +58,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Leave video to the browser. It streams with Range requests, which the
+  // Cache API can't answer correctly (Safari refuses to play), and full clips
+  // would fill the offline cache.
+  if (event.request.headers.has('range') || new URL(event.request.url).pathname.startsWith('/videos/')) {
+    return;
+  }
+
   // Skip API requests (they need to be online)
   if (event.request.url.includes('/api/')) {
     event.respondWith(
@@ -71,6 +78,29 @@ self.addEventListener('fetch', (event) => {
             headers: { 'Content-Type': 'application/json' }
           }
         );
+      })
+    );
+    return;
+  }
+
+  // Pages come from the network first so a new deploy shows up straight away;
+  // the cached copy is only for when the visitor is offline.
+  if (event.request.mode === 'navigate' || event.request.headers.get('RSC')) {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
+        if (networkResponse.status === 200) {
+          const copy = networkResponse.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)));
+        }
+        return networkResponse;
+      }).catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          const offline = await caches.match(OFFLINE_URL);
+          if (offline) return offline;
+        }
+        return new Response('Offline', { status: 503 });
       })
     );
     return;

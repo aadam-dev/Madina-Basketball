@@ -1,3 +1,5 @@
+import MediaGrid from "@/components/media/MediaGrid";
+import { BUILD_CLIPS, BUILD_PHOTOS } from "@/lib/media";
 import { MapPin, Clock, CheckCircle, Ruler, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -99,20 +101,7 @@ export default function Court() {
         <div className="container mx-auto px-6 lg:px-8">
           <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.court.galleryEyebrow}</p>
           <h2 className="text-3xl font-black uppercase tracking-tight mb-10">{t.court.galleryTitle}</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {[
-              { src: "/images/journey/after/court-painting.jpg",    alt: "Court renovation, painting in progress" },
-              { src: "/images/journey/after/completed-evening.jpg", alt: "Completed court at evening" },
-              { src: "/images/journey/after/hero-court.jpg",        alt: "Court main view" },
-              { src: "/images/journey/after/hero-page.jpg",         alt: "Court overview" },
-            ].map((img, i) => (
-              <AnimateIn key={img.src} delay={i * 60}>
-                <div className="relative aspect-video rounded-xl overflow-hidden">
-                  <Image src={img.src} alt={img.alt} fill className="object-cover hover:scale-105 transition-transform duration-500" unoptimized />
-                </div>
-              </AnimateIn>
-            ))}
-          </div>
+          <MediaGrid items={[...BUILD_CLIPS.after, ...BUILD_PHOTOS.after]} />
         </div>
       </section>
 

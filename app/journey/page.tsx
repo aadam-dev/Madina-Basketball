@@ -6,6 +6,8 @@ import GoogleSheetsEmbed from "@/components/GoogleSheetsEmbed";
 import JourneyTimeline from "@/components/JourneyTimeline";
 import AnimateIn from "@/components/AnimateIn";
 import SafeImage from "@/components/SafeImage";
+import MediaGrid from "@/components/media/MediaGrid";
+import { BUILD_CLIPS, BUILD_PHOTOS } from "@/lib/media";
 import { getVideo } from "@/lib/videos";
 import { getMessages } from "@/lib/i18n/server";
 
@@ -97,72 +99,35 @@ export default function Journey() {
           <p className="text-[#ff6b35] font-bold text-xs uppercase tracking-[0.25em] mb-3">{t.journey.visualEyebrow}</p>
           <h2 className="text-3xl font-black uppercase tracking-tight mb-12">{t.journey.visualTitle}</h2>
 
-          {/* Before */}
-          <div className="mb-10">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-1 h-6 bg-[#004e89] rounded-full" />
-              <h3 className="text-sm font-black uppercase tracking-tight text-white/60">{t.journey.beforeLabel}</h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="relative aspect-video rounded-xl overflow-hidden bg-[#111] border border-white/8">
-                <SafeImage
-                  src="/images/journey/before/abandoned-court.jpg"
-                  alt="Before renovation"
-                  fill className="object-cover"
-                />
+          <div className="space-y-12">
+            {([
+              { phase: "before", label: t.journey.beforeLabel, bar: "bg-[#004e89]" },
+              { phase: "during", label: t.journey.duringLabel, bar: "bg-[#ffd23f]" },
+              { phase: "after",  label: t.journey.afterLabel,  bar: "bg-[#ff6b35]" },
+            ] as const).map(({ phase, label, bar }) => (
+              <div key={phase}>
+                <div className="flex items-center gap-3 mb-5">
+                  <div className={`w-1 h-6 rounded-full ${bar}`} />
+                  <h3 className="text-sm font-black uppercase tracking-tight text-white/75">{label}</h3>
+                </div>
+                <MediaGrid items={[...BUILD_CLIPS[phase], ...BUILD_PHOTOS[phase]]} />
               </div>
-              <div className="relative aspect-video rounded-xl overflow-hidden bg-[#111] border border-white/8">
-                <video src="/videos/compressed/engineers-at-work.mp4" controls className="w-full h-full object-contain" preload="metadata" />
-              </div>
-              <div className="relative aspect-video rounded-xl overflow-hidden bg-[#111] border border-white/8">
-                <video src="/videos/compressed/before-renovation-1.mp4" controls className="w-full h-full object-contain" preload="metadata" />
-              </div>
-            </div>
+            ))}
           </div>
 
-          {/* After */}
-          <div className="mb-10">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-1 h-6 bg-green-500 rounded-full" />
-              <h3 className="text-sm font-black uppercase tracking-tight text-white/60">{t.journey.afterLabel}</h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="relative aspect-video rounded-xl overflow-hidden bg-[#111] border border-white/8">
-                <video src="/videos/compressed/b4launch.MOV" controls className="w-full h-full object-contain" preload="metadata" />
-              </div>
-              <div className="relative aspect-video rounded-xl overflow-hidden bg-[#111] border border-white/8">
-                <Image
-                  src="/images/journey/after/completed-evening.jpg"
-                  alt="Completed court, evening"
-                  fill className="object-cover" unoptimized
-                />
-              </div>
-              <div className="relative aspect-video rounded-xl overflow-hidden bg-[#111] border border-white/8">
-                <video src="/videos/compressed/afternumber3.MOV" controls className="w-full h-full object-contain" preload="metadata" />
-              </div>
-            </div>
-          </div>
-
-          {/* Transformation video */}
-          <div>
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-1 h-6 bg-[#ff6b35] rounded-full" />
-              <h3 className="text-sm font-black uppercase tracking-tight text-white/60">{t.journey.fullLabel}</h3>
-            </div>
-            <div className="max-w-4xl">
+          {/* Full edit, once it has a YouTube ID in lib/videos.ts */}
+          {getVideo("capcut-edit")?.videoId && (
+            <div className="mt-12 max-w-4xl">
+              <h3 className="mb-5 text-sm font-black uppercase tracking-tight text-white/75">{t.journey.fullLabel}</h3>
               <div className="aspect-video rounded-xl overflow-hidden bg-[#111] border border-white/8">
-                {getVideo("capcut-edit")?.videoId ? (
-                  <YouTubeEmbed
-                    videoId={getVideo("capcut-edit")!.videoId}
-                    title={getVideo("capcut-edit")!.title}
-                    className="rounded-xl"
-                  />
-                ) : (
-                  <video src="/videos/compressed/before-renovation-2.mp4" controls className="w-full h-full object-contain" preload="metadata" />
-                )}
+                <YouTubeEmbed
+                  videoId={getVideo("capcut-edit")!.videoId}
+                  title={getVideo("capcut-edit")!.title}
+                  className="rounded-xl"
+                />
               </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 

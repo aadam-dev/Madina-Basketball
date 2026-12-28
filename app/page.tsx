@@ -1,3 +1,5 @@
+import MediaGrid from "@/components/media/MediaGrid";
+import { FEATURED_CLIPS } from "@/lib/media";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -79,16 +81,6 @@ function announcementColors(type: string) {
   };
   return map[type] ?? "bg-blue-900/60 border-blue-600/50 text-blue-100";
 }
-
-/* ─── Highlight clips for the reel ───────────────────────────────── */
-const CLIPS = [
-  "/videos/highlights/compressed/launch-game-highlights-compressed.mp4",
-  "/videos/highlights/compressed/t-shoots-3-pointer-compressed.mp4",      // swap: nadir stub is 0B
-  "/videos/highlights/compressed/pickup-games-highlights-compressed.mp4",  // swap: brandon stub is 0B
-  "/videos/highlights/compressed/training-sessions-highlights-compressed.mp4", // swap: hafiz stub is 0B
-  "/videos/highlights/compressed/mustafa-drive-compressed.mp4",
-  "/videos/highlights/compressed/launch-aerial-view-compressed.mp4",
-];
 
 /* ─── Page ────────────────────────────────────────────────────────── */
 export default async function Home() {
@@ -194,22 +186,7 @@ export default async function Home() {
             </Link>
           </div>
 
-          {/* 6-clip responsive grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {CLIPS.map((src, i) => (
-              <div
-                key={src}
-                className={`video-card rounded-xl relative overflow-hidden aspect-video ${i === 0 ? "sm:col-span-2 lg:col-span-1 lg:row-span-2 lg:aspect-[4/5]" : ""}`}
-              >
-                <video
-                  autoPlay loop muted playsInline preload="metadata"
-                  className="absolute inset-0 w-full h-full object-cover"
-                >
-                  <source src={src} type="video/mp4" />
-                </video>
-              </div>
-            ))}
-          </div>
+          <MediaGrid items={FEATURED_CLIPS} even autoPreview />
         </div>
       </section>
 
