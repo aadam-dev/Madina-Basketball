@@ -25,16 +25,26 @@ function Cursor() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.add("has-custom-cursor");
+    let active = false;
 
     const move = (e: MouseEvent) => {
       x.set(e.clientX);
       y.set(e.clientY);
-      if (!visible) setVisible(true);
+      if (!active) {
+        // Hide the native pointer only once our dot is positioned and about to
+        // show, so the page never has *no* visible cursor.
+        active = true;
+        root.classList.add("has-custom-cursor");
+        setVisible(true);
+      }
       const target = (e.target as HTMLElement)?.closest?.("[data-cursor], a, button");
       setHovering(!!target);
     };
-    const leave = () => setVisible(false);
+    const leave = () => {
+      active = false;
+      root.classList.remove("has-custom-cursor");
+      setVisible(false);
+    };
 
     window.addEventListener("mousemove", move);
     document.addEventListener("mouseleave", leave);
@@ -43,7 +53,7 @@ function Cursor() {
       document.removeEventListener("mouseleave", leave);
       root.classList.remove("has-custom-cursor");
     };
-  }, [x, y, visible]);
+  }, [x, y]);
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[70]" style={{ opacity: visible ? 1 : 0 }}>

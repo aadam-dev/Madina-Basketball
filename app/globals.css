@@ -206,11 +206,11 @@ h5, h6 { font-weight: 600; }
 }
 .page-enter { animation: pageEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 
-/* Hide the native pointer only when the custom cursor is active (desktop pointer). */
+/* Hide the native pointer only when the custom cursor is active (desktop
+   pointer). Cover every element — including inputs, textareas and anything with
+   its own cursor style — so the system pointer never shows beside the dot. */
 html.has-custom-cursor,
-html.has-custom-cursor a,
-html.has-custom-cursor button,
-html.has-custom-cursor [data-cursor] { cursor: none; }
+html.has-custom-cursor * { cursor: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

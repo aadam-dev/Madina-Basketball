@@ -205,7 +205,7 @@ export default function Header() {
 
       {/* ── Full-screen mobile overlay ── */}
       {open && (
-        <div className="fixed inset-0 z-[60] bg-[#0a0a0a] flex flex-col xl:hidden">
+        <div data-lenis-prevent className="fixed inset-0 z-[60] bg-[#0a0a0a] flex flex-col xl:hidden">
           {/* Top bar */}
           <div className="flex items-center justify-between px-4 h-[4.5rem] border-b border-white/8 flex-shrink-0">
             <Link href="/" className="flex items-center gap-3 group" onClick={() => setOpen(false)}>

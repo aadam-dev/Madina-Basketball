@@ -47,6 +47,10 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         smoothWheel: true,
         wheelMultiplier: 1,
         touchMultiplier: 1.5,
+        // Let Lenis own in-page hash links (e.g. the kids page's #enrol /
+        // #learn) so a click reliably settles on the target section instead of
+        // racing the smooth-scroll.
+        anchors: true,
       }}
     >
       <ScrollReset />
