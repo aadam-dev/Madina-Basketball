@@ -61,6 +61,26 @@ const en = {
     backToTop: "Back to top",
   },
 
+  bot: {
+    launcher: "Chat with Madina",
+    title: "Madina Bot",
+    online: "Online",
+    subtitle: "Ask about the court",
+    greeting: "Hi! I'm the Madina bot. Ask me about playing, training, bookings, the court or the project — how can I help? 🏀",
+    suggestionsLabel: "Popular questions",
+    placeholder: "Type your question…",
+    send: "Send",
+    restart: "Start over",
+    greetingReply: "Hey! 👋 What would you like to know about Madina Basketball?",
+    thanksReply: "Anytime! 🏀 Anything else I can help with?",
+    byeReply: "Thanks for stopping by — see you on the court! 🏀",
+    escalate: "I don't have a sure answer to that one — but the team does. Message them on WhatsApp and they'll help you out.",
+    whatsappCta: "Chat on WhatsApp",
+    whatsappPrefill: "Hi Madina Basketball, I have a question: ",
+    helpfulLinks: "Here are some helpful links:",
+    disclaimer: "Quick answers about Madina Basketball.",
+  },
+
   offline: {
     online: "Online",
     offline: "Offline",

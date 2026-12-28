@@ -53,6 +53,26 @@ const fr: Messages = {
     backToTop: "Retour en haut",
   },
 
+  bot: {
+    launcher: "Discuter avec Madina",
+    title: "Bot Madina",
+    online: "En ligne",
+    subtitle: "Posez vos questions",
+    greeting: "Bonjour ! Je suis le bot de Madina. Posez-moi vos questions sur le jeu, l'entraînement, les réservations, le terrain ou le projet — comment puis-je aider ? 🏀",
+    suggestionsLabel: "Questions fréquentes",
+    placeholder: "Écrivez votre question…",
+    send: "Envoyer",
+    restart: "Recommencer",
+    greetingReply: "Salut ! 👋 Que souhaitez-vous savoir sur Madina Basketball ?",
+    thanksReply: "Avec plaisir ! 🏀 Puis-je vous aider pour autre chose ?",
+    byeReply: "Merci de votre visite — à bientôt sur le terrain ! 🏀",
+    escalate: "Je n'ai pas de réponse sûre à cette question — mais l'équipe, oui. Écrivez-lui sur WhatsApp et elle vous aidera.",
+    whatsappCta: "Discuter sur WhatsApp",
+    whatsappPrefill: "Bonjour Madina Basketball, j'ai une question : ",
+    helpfulLinks: "Voici quelques liens utiles :",
+    disclaimer: "Réponses rapides sur Madina Basketball.",
+  },
+
   offline: {
     online: "En ligne",
     offline: "Hors ligne",

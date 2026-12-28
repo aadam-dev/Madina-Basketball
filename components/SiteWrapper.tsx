@@ -18,6 +18,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import OfflineIndicator from "@/components/OfflineIndicator";
 import FloatingActions from "@/components/FloatingActions";
+import MadinaBot from "@/components/MadinaBot";
 import VisitBeacon from "@/components/VisitBeacon";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import ScrollProgress from "@/components/motion/ScrollProgress";
@@ -53,6 +54,7 @@ export default function SiteWrapper({ children }: { children: React.ReactNode })
         <main className="min-h-screen">{children}</main>
         <Footer />
         <FloatingActions />
+        <MadinaBot />
       </SmoothScroll>
       <OfflineIndicator />
       <Suspense fallback={null}>
